@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="id" data-theme="day">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Jaringan &amp; FTTH 3D: Pembelajaran Jaringan SMK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <a class="skip-link" href="#scroll-story">Lewati ke materi lab jaringan</a>
+
+  <div id="canvas-wrap" aria-hidden="true"></div>
+  <div id="hover-tooltip" class="hover-tooltip" role="tooltip" hidden></div>
+
+  <header class="topbar" role="banner">
+    <div class="brand-group">
+      <h1>Lab Jaringan 3D</h1>
+      <p class="subtitle">Ruang Praktikum Terpadu · FTTH Fiber Optik, Routing &amp; Wireless</p>
+    </div>
+
+    <nav class="topbar-actions" aria-label="Kontrol lab jaringan">
+      <button id="btn-kembali" type="button" class="btn btn-primary" hidden>
+        Kembali
+      </button>
+      <button
+        id="btn-mode"
+        type="button"
+        class="btn btn-secondary"
+        aria-pressed="false"
+      >
+        Mode Bebas 3D
+      </button>
+      <button
+        id="btn-theme"
+        type="button"
+        class="btn btn-secondary"
+        aria-pressed="false"
+      >
+        Lab Malam
+      </button>
+      <button
+        id="btn-ping"
+        type="button"
+        class="btn btn-secondary"
+        aria-expanded="false"
+        aria-controls="ping-panel"
+      >
+        Simulasi Ping
+      </button>
+      <button
+        id="btn-anim-toggle"
+        type="button"
+        class="btn btn-secondary"
+        aria-pressed="false"
+      >
+        Jeda Animasi
+      </button>
+    </nav>
+  </header>
+
+  <main id="scroll-story" class="scroll-story" tabindex="-1">
+    <section class="story-section story-hero" data-step="overview" id="sec-overview">
+      <div class="story-column">
+        <div class="story-kicker">
+          <span class="cable-tick" style="background:#0f5f6e" aria-hidden="true"></span>
+          <span>Ruang Praktikum TKJ SMK · 4 Dinding Tertutup</span>
+        </div>
+        <h2 class="story-title">Gulir Menyusuri Lab FTTH &amp; Jaringan</h2>
+        <p class="story-lead">
+          Satu ruang praktikum lengkap mulai dari penyambungan fiber optik 12 core ke FTTH kuning dengan
+          Fusion Splicer Swift K33, 2 mini tiang ODP yang terhubung kabel 12 core, OLT HSGQ, ONT Huawei,
+          hingga FortiGate 30G, MikroTik CCR1036, TP-Link Omada 24 port, UniFi AP, MikroTik LHG PtP, dan Cisco 2811.
+        </p>
+
+        <div class="story-block">
+          <h3 class="section-heading">Alur Optik FTTH &amp; Alamat IP Konsisten</h3>
+          <dl class="iface-list">
+            <div class="iface-row">
+              <dt class="mono">Jalur FTTH</dt>
+              <dd><span class="mono iface-ip">OLT HSGQ -&gt; ODP-1 ==[12 Core]==&gt; ODP-2 -&gt; Drop Hitam -&gt; Kuning -&gt; ONT Huawei</span></dd>
+            </div>
+            <div class="iface-row">
+              <dt class="mono">WAN &amp; P2P</dt>
+              <dd><span class="mono iface-ip">ONT -&gt; FortiGate WAN DHCP (NAT) · LAN 10.0.0.1/30 &lt;-&gt; CCR .2</span></dd>
+            </div>
+            <div class="iface-row">
+              <dt class="mono">VLAN Lab</dt>
+              <dd><span class="mono iface-ip">VLAN 10 (.10.1), 20 (.20.1), 30 (.30.1), 99 (.99.1)</span></dd>
+            </div>
+            <div class="iface-row">
+              <dt class="mono">PtP &amp; Cabang</dt>
+              <dd><span class="mono iface-ip">10.0.1.0/29 (CCR .1 · LHG .2/.3 · Cisco .4) · LAN 192.168.40.1/24</span></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-action="open-ping">Jalankan Simulasi Ping</button>
+          <button type="button" class="btn btn-secondary" data-action="enter-free">Keliling Lab (Mode Bebas)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section" data-step="splicer" id="sec-splicer">
+      <div class="story-column" data-device-slot="splicer"></div>
+    </section>
+
+    <section class="story-section" data-step="odp" id="sec-odp">
+      <div class="story-column" data-device-slot="odp"></div>
+    </section>
+
+    <section class="story-section" data-step="ont" id="sec-ont">
+      <div class="story-column" data-device-slot="ont"></div>
+    </section>
+
+    <section class="story-section" data-step="olt" id="sec-olt">
+      <div class="story-column" data-device-slot="olt"></div>
+    </section>
+
+    <section class="story-section" data-step="firewall" id="sec-firewall">
+      <div class="story-column" data-device-slot="firewall"></div>
+    </section>
+
+    <section class="story-section" data-step="core-router" id="sec-core-router">
+      <div class="story-column" data-device-slot="core-router"></div>
+    </section>
+
+    <section class="story-section" data-step="switch" id="sec-switch">
+      <div class="story-column" data-device-slot="switch"></div>
+    </section>
+
+    <section class="story-section" data-step="access-point" id="sec-access-point">
+      <div class="story-column" data-device-slot="access-point"></div>
+    </section>
+
+    <section class="story-section" data-step="wireless" id="sec-wireless">
+      <div class="story-column" data-device-slot="wireless"></div>
+    </section>
+
+    <section class="story-section" data-step="router-cabang" id="sec-router-cabang">
+      <div class="story-column" data-device-slot="router-cabang"></div>
+    </section>
+
+    <section class="story-section story-outro" data-step="ping" id="sec-ping">
+      <div class="story-column">
+        <div class="story-kicker">
+          <span class="cable-tick" style="background:#16a34a" aria-hidden="true"></span>
+          <span>Uji Konektivitas End-to-End FTTH &amp; LAN</span>
+        </div>
+        <h2 class="story-title">Simulasikan Ping &amp; Keliling Lab 3D</h2>
+        <p class="story-lead">
+          Lacak perjalanan paket ICMP antar-VLAN, melewati wireless PtP ke Cisco 2811, hingga keluar ke
+          Internet melalui NAT FortiGate 30G, ONT Huawei, ODP Mini Tiang, dan OLT HSGQ-G08L.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-action="open-ping">Buka Simulasi Ping</button>
+          <button type="button" class="btn btn-secondary" data-action="enter-free">Masuk Mode Bebas 3D</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section
+    id="ping-panel"
+    class="ping-panel"
+    aria-labelledby="ping-title"
+    hidden
+  >
+    <div class="ping-header">
+      <h2 id="ping-title">Simulasi Ping</h2>
+      <button id="btn-ping-close" type="button" class="btn-text" aria-label="Tutup panel simulasi ping">
+        Tutup
+      </button>
+    </div>
+
+    <div class="ping-field">
+      <label for="ping-from">Perangkat Asal</label>
+      <select id="ping-from" class="ping-select"></select>
+    </div>
+
+    <div class="ping-field">
+      <label for="ping-to">Perangkat Tujuan</label>
+      <select id="ping-to" class="ping-select"></select>
+    </div>
+
+    <div class="ping-actions">
+      <button id="btn-ping-run" type="button" class="btn btn-primary">Jalankan Ping</button>
+      <button id="btn-ping-stop" type="button" class="btn btn-secondary" disabled>Hentikan</button>
+    </div>
+
+    <p id="ping-status" class="ping-status ping-status-neutral" role="status" aria-live="polite">
+      Pilih perangkat asal dan tujuan, lalu klik Jalankan Ping untuk melihat jalur paket.
+    </p>
+
+    <ol id="ping-hops" class="ping-hops" aria-label="Urutan hop jaringan"></ol>
+  </section>
+
+  <aside
+    id="config-panel"
+    class="config-panel"
+    aria-labelledby="config-panel-title"
+    hidden
+  ></aside>
+
+  <div id="status-overlay" class="status-overlay" role="status" aria-live="polite">
+    <div class="status-box">
+      <p id="status-title" class="status-title">Memuat Lab Jaringan &amp; FTTH 3D</p>
+      <p id="status-desc" class="status-desc">Menyiapkan ruang praktikum, perangkat fiber optik, dan jalur kabel...</p>
+      <button id="btn-retry" type="button" class="btn btn-primary" hidden>Muat Ulang</button>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="fallback-box">
+      <h2>JavaScript Diperlukan</h2>
+      <p>Aktifkan JavaScript dan WebGL pada peramban untuk menampilkan simulasi Lab Jaringan 3D.</p>
+    </div>
+  </noscript>
+
+  <section id="webgl-fallback" class="fallback-box" hidden aria-live="assertive">
+    <h2>WebGL Tidak Tersedia</h2>
+    <p>Peramban atau perangkat ini tidak mendukung WebGL sehingga tampilan 3D tidak dapat dirender.</p>
+    <p>Topologi lab mencakup Fusion Splicer Swift K33 (12 core ke FTTH kuning), ODP &amp; Mini Tiang, OLT HSGQ-G08L, ONT Huawei, FortiGate 30G (10.0.0.1/30), MikroTik CCR1036 (VLAN 10/20/30/99 dan 10.0.1.1/29), Switch Omada 24 port, UniFi AP, MikroTik LHG-A/LHG-B, serta Cisco 2811 (192.168.40.1/24).</p>
+  </section>
+
+  <footer class="bottom-dock" role="contentinfo">
+    <div id="free-walk-controls" class="free-walk-controls" role="group" aria-label="Kontrol geser kamera ruang lab">
+      <div class="walk-btn-group">
+        <button type="button" class="walk-btn" data-move="left" aria-label="Geser kamera ke kiri">Kiri</button>
+        <button type="button" class="walk-btn" data-move="forward" aria-label="Gerakkan kamera maju">Maju</button>
+        <button type="button" class="walk-btn" data-move="back" aria-label="Gerakkan kamera mundur">Mundur</button>
+        <button type="button" class="walk-btn" data-move="right" aria-label="Geser kamera ke kanan">Kanan</button>
+      </div>
+      <span class="walk-hint">Geser kamera: tombol ini, W A S D, Panah, atau klik kanan seret</span>
+    </div>
+
+    <nav id="daftar-perangkat" class="device-nav" aria-label="Navigasi perangkat jaringan">
+      <button type="button" class="device-btn is-active" data-step-target="overview" aria-pressed="true">
+        <span class="cable-tick" style="background:#0f5f6e" aria-hidden="true"></span>Lab
+      </button>
+      <button type="button" class="device-btn" data-step-target="splicer" aria-pressed="false">
+        <span class="cable-tick" style="background:#ea580c" aria-hidden="true"></span>Splicer FO
+      </button>
+      <button type="button" class="device-btn" data-step-target="odp" aria-pressed="false">
+        <span class="cable-tick" style="background:#facc15" aria-hidden="true"></span>2 ODP
+      </button>
+      <button type="button" class="device-btn" data-step-target="ont" aria-pressed="false">
+        <span class="cable-tick" style="background:#16a34a" aria-hidden="true"></span>ONT
+      </button>
+      <button type="button" class="device-btn" data-step-target="olt" aria-pressed="false">
+        <span class="cable-tick" style="background:#06b6d4" aria-hidden="true"></span>OLT
+      </button>
+      <button type="button" class="device-btn" data-step-target="firewall" aria-pressed="false">
+        <span class="cable-tick" style="background:#d2322d" aria-hidden="true"></span>FortiGate
+      </button>
+      <button type="button" class="device-btn" data-step-target="core-router" aria-pressed="false">
+        <span class="cable-tick" style="background:#2563eb" aria-hidden="true"></span>CCR1036
+      </button>
+      <button type="button" class="device-btn" data-step-target="switch" aria-pressed="false">
+        <span class="cable-tick" style="background:#8b5cf6" aria-hidden="true"></span>Omada
+      </button>
+      <button type="button" class="device-btn" data-step-target="access-point" aria-pressed="false">
+        <span class="cable-tick" style="background:#60a5fa" aria-hidden="true"></span>UniFi AP
+      </button>
+      <button type="button" class="device-btn" data-step-target="wireless" aria-pressed="false">
+        <span class="cable-tick" style="background:#ea7817" aria-hidden="true"></span>LHG PtP
+      </button>
+      <button type="button" class="device-btn" data-step-target="router-cabang" aria-pressed="false">
+        <span class="cable-tick" style="background:#0f7690" aria-hidden="true"></span>Cisco
+      </button>
+    </nav>
+  </footer>
+
+  <p id="global-live-status" class="sr-only" aria-live="polite"></p>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

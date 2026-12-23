@@ -1,0 +1,280 @@
+{
+  "devices": {
+    "splicer": {
+      "id": "splicer",
+      "name": "Fusion Splicer Swift K33",
+      "shortLabel": "Splicer FO",
+      "category": "Praktikum Penyambungan Fiber Optik",
+      "location": "Meja Kerja FTTH (Sisi Kiri Lab)",
+      "cableColor": "#ea580c",
+      "function": "Menyambungkan inti serat optik (core) secara permanen memakai busur listrik (arc fusion): dari kabel feeder 12 core warna-warni ke pigtail FTTH kuning, serta dari kabel dropcore hitam ke patchcord kuning.",
+      "platform": "SOP Fusion Splicing & Kode Warna TIA-598",
+      "interfaces": [
+        { "port": "Clamp Kiri", "ip": "Kabel FO 12 Core / Dropcore Hitam", "note": "Single-Mode G.652D / G.657A (9/125 um)" },
+        { "port": "Clamp Kanan", "ip": "Pigtail / Patchcord FTTH Kuning", "note": "Konektor SC/UPC biru menuju ODP & Roset ONT" }
+      ],
+      "config": "# Urutan Standar Warna 12 Core FO (TIA-598)\n# 1: Biru    2: Oranye   3: Hijau    4: Cokelat\n# 5: Abu     6: Putih    7: Merah    8: Hitam\n# 9: Kuning  10: Ungu    11: Pink    12: Toska\n\n# Prosedur Splicing 12 Core -> FTTH Kuning (Swift K33)\n1. Masukkan protection sleeve (60mm) ke sisi pigtail kuning.\n2. Kupas jaket luar kabel 12 core & coating buffer 250um\n   dengan fiber stripper hingga tampak cladding kaca 125um.\n3. Bersihkan ujung serat memakai tisu bebas serat + alkohol.\n4. Potong rata sudut 90 derajat dengan fiber cleaver.\n5. Letakkan serat 12 core di clamp kiri & FTTH kuning di\n   clamp kanan, tutup wind protector lalu tekan SET.\n6. Cek layar X/Y: target estimasi redaman <= 0.05 dB.\n7. Geser protection sleeve ke titik sambung lalu panaskan\n   di heater (HEAT) hingga menyusut rapat.\n\n# Splicing Dropcore Hitam -> FTTH Kuning\n# Langkah sama; kupas kawat penguat (messenger) dropcore\n# hitam sebelum mengupas cladding dan menyambung ke kuning.",
+      "unverifiedNotes": [
+        "Parameter mode program arc (SM-AUTO / G.657) dan durasi pemanas heater menyesuaikan spesifikasi perangkat Swift K33 serta tipe sleeve yang dipakai di lab."
+      ],
+      "explanation": [
+        "Kabel feeder 12 core memiliki 12 warna inti standar agar teknisi mudah melacak jalur tiap pelanggan dari OLT hingga ODP.",
+        "Penyambungan dari kabel hitam (12 core / dropcore outdoor) ke patchcord kuning indoor mempermudah terminasi ke konektor SC di ODP maupun Roset Optik.",
+        "Estimasi loss sambungan yang baik di layar X/Y berada di kisaran 0.01 sampai 0.05 dB."
+      ],
+      "verification": "# Uji hasil splicing di meja praktikum\n1. Visual Fault Locator (VFL / laser merah): tidak ada\n   kebocoran cahaya di titik sambungan.\n2. Optical Power Meter (OPM, panjang gelombang 1490 nm):\n   bandingkan daya sebelum & sesudah sambungan (< 0.1 dB).\n3. OTDR (opsional): verifikasi event loss & jarak titik."
+    },
+    "odp": {
+      "id": "odp",
+      "name": "2 Mini Tiang ODP (Kabel 12 Core)",
+      "shortLabel": "2 ODP 12 Core",
+      "category": "Optical Distribution Point (Antartiang 12 Core)",
+      "location": "2 Mini Tiang Hitam-Biru (Sisi Kiri Lab)",
+      "cableColor": "#facc15",
+      "function": "Sepasang kotak distribusi optik di 2 mini tiang yang saling terhubung melalui kabel udara FO 12 core hitam (beserta gulungan slack). ODP-1 menerima jalur dari OLT HSGQ dan hasil splicing kuning, diteruskan lewat kabel 12 core ke ODP-2 (splitter 1:8), lalu menuju dropcore hitam ke ONT Huawei.",
+      "platform": "Distribusi Antartiang 12 Core & Power Budget FTTH",
+      "interfaces": [
+        { "port": "ODP-1 (Tiang 1)", "ip": "Feeder OLT + Pigtail Kuning", "note": "Masuk dari OLT HSGQ PON 1 & Meja Splicer K33" },
+        { "port": "Kabel Antartiang", "ip": "Kabel Udara FO 12 Core Hitam", "note": "Menghubungkan Tiang ODP-1 dan Tiang ODP-2 (+ slack coil)" },
+        { "port": "ODP-2 (Tiang 2)", "ip": "Passive Splitter 1:8 (SC Biru)", "note": "Keluaran Dropcore Hitam -> FTTH Kuning -> ONT Huawei" }
+      ],
+      "config": "# Alur Distribusi 2 Tiang ODP (12 Core)\n# OLT HSGQ (PON 1) -> ODP-1 (Tiang 1) ==[12 Core Udara]==> ODP-2 (Tiang 2)\n# ODP-2 (Port SC Biru) -> Dropcore Hitam -> Coupler -> FTTH Kuning -> ONT\n#\n# Rancangan Optical Power Budget (OLT -> ODP-1 -> ODP-2 -> ONT)\n# Tx Power SFP GPON Class B+ (OLT)     : +3.0 dBm\n# Redaman Splitter 1:8 di ODP-2        : -10.5 dB\n# Redaman 2 titik splicing (2x0.05 dB) : -0.1 dB\n# Redaman konektor SC (4x0.3 dB)       : -1.2 dB\n# Redaman kabel 12 core & drop lab     : -0.15 dB\n# ------------------------------------------------\n# Estimasi Rx Power di ONT Huawei      : -9.0 s.d. -18.5 dBm\n# (Batas aman standar GPON ONT         : -8 s.d. -27 dBm)\n\n# Susunan di dalam Tiap Box ODP Terbuka\n- Bracket Atas : klem suspensi kabel udara 12 core + gulungan slack\n- Tray Atas    : gulungan pigtail kuning & comb protection sleeve\n- Modul Tengah : Passive Splitter PLC 1:8\n- Baris Bawah  : 8 adaptor SC/UPC biru + label bahaya laser",
+      "unverifiedNotes": [
+        "Nilai Tx SFP GPON (+1.5 s.d. +5 dBm pada Class B+ atau +3 s.d. +7 dBm pada Class C+) dan redaman aktual bergantung spesifikasi modul SFP OLT, jumlah sambungan antartiang, serta kondisi kebersihan konektor."
+      ],
+      "explanation": [
+        "Dua mini tiang hitam ujung biru-putih memperlihatkan topologi jaringan distribusi FTTH nyata: ODP-1 dan ODP-2 dihubungkan bentangan kabel udara FO 12 core hitam dengan klem gantung dan cadangan gulungan (slack coil).",
+        "Cabang dari kabel 12 core juga diturunkan ke meja Fusion Splicer Swift K33 agar siswa mempraktikkan pengupasan 12 warna inti dan penyambungan ke pigtail FTTH kuning.",
+        "Passive Optical Splitter 1:8 di ODP-2 membagi sinyal optik ke 8 port SC biru tanpa listrik, lalu menyalurkan kabel dropcore hitam yang disambung ke FTTH kuning menuju Roset dan ONT Huawei."
+      ],
+      "verification": "# Pengukuran langsung di ODP-1 dan ODP-2\n1. Cek kontinuitas core di ODP-1 -> ODP-2 dengan VFL (laser merah).\n2. Ukur daya di port SC biru ODP-2 memakai OPM (1490 nm).\n3. Pastikan hasil bacaan stabil antara -10 s.d. -22 dBm sebelum\n   menghubungkan dropcore ke ONT Huawei."
+    },
+    "ont": {
+      "id": "ont",
+      "name": "ONT Huawei & Roset FO",
+      "shortLabel": "ONT Huawei",
+      "category": "Optical Network Terminal (Pelanggan)",
+      "location": "Dinding Zona FTTH (Sebelah Rak Utama)",
+      "cableColor": "#16a34a",
+      "function": "Mengonversi sinyal cahaya fiber optik dari ODP/OLT (melalui Roset FO dan patchcord kuning SC/APC) menjadi koneksi Ethernet yang masuk ke port WAN FortiGate 30G.",
+      "platform": "Web UI Huawei ONT (Bridge Mode ke FortiGate)",
+      "interfaces": [
+        { "port": "PON (SC/APC)", "ip": "Optik 1490/1310 nm (Patchcord Kuning)", "note": "Dari Roset FO <- Dropcore Hitam <- ODP" },
+        { "port": "LAN1 (GE)", "ip": "Bridge ke FortiGate WAN (DHCP)", "note": "Kabel UTP merah menuju FortiGate 30G WAN" }
+      ],
+      "config": "# Ringkasan Konfigurasi Huawei HG8245H5 (Mode Bridge)\n# 1. Akses Web UI manajemen: http://192.168.100.1\n# 2. Menu: WAN > WAN Configuration > New\n#    Encapsulation Mode : IPoE / Bridge\n#    WAN Mode           : Bridge WAN\n#    Service Type       : INTERNET\n#    Enable VLAN        : Centang (VLAN ID 100 uplink ISP)\n#    Binding Options    : LAN1 (terhubung ke FortiGate WAN)\n#\n# [Belum terverifikasi: nomor VLAN uplink ISP 100 adalah\n# contoh lab dan menyesuaikan profil di OLT HSGQ]\n#\n# 3. Indikator LED Panel Depan:\n#    POWER : Hijau menyala (adaptor 12V terpasang)\n#    PON   : Hijau stabil (terdaftar di OLT HSGQ)\n#    LOS   : Padam (merah berkedip berarti putus serat)\n#    LAN1  : Hijau berkedip (link aktif ke FortiGate WAN)",
+      "unverifiedNotes": [
+        "Nama menu Web UI Huawei ONT (WAN Configuration vs Advanced > WAN) dan IP default (192.168.100.1 vs 192.168.1.1) dapat berbeda antar firmware ISP."
+      ],
+      "explanation": [
+        "Kabel dropcore hitam dari ODP diterminasi di Roset FO dinding, lalu patchcord kuning pendek menghubungkan Roset ke port optik ONT agar kabel kaku tidak membebani port ONT.",
+        "ONT dipasang dalam mode Bridge supaya FortiGate 30G menerima alamat WAN DHCP secara langsung dan menjadi satu-satunya titik NAT di lab.",
+        "Jika lampu LOS menyala merah, periksa sambungan splicing, konektor SC/APC hijau, atau redaman di ODP."
+      ],
+      "verification": "# Cek di Web UI ONT: Status > Optical Information\n- Rx Optical Power : -15.0 s.d. -24.0 dBm (Normal)\n- Tx Optical Power : +0.5 s.d. +5.0 dBm\n- ONU State        : O5 (Operation State / Registered)"
+    },
+    "olt": {
+      "id": "olt",
+      "name": "OLT HSGQ-G08L",
+      "shortLabel": "OLT HSGQ",
+      "category": "Optical Line Terminal (8-Port GPON)",
+      "location": "Rak Lab Utama (Unit Paling Atas)",
+      "cableColor": "#06b6d4",
+      "function": "Perangkat sentral fiber optik di sisi ISP/server lab yang memancarkan sinyal optik GPON dari port PON 1 (kabel FTTH kuning) menuju ODP dan mengotorisasi ONT Huawei.",
+      "platform": "CLI OLT HSGQ (GPON)",
+      "interfaces": [
+        { "port": "PON 1 (SFP)", "ip": "Downstream 1490 nm / Upstream 1310 nm", "note": "Kabel FTTH kuning menuju ODP Mini Tiang" },
+        { "port": "Uplink GE1", "ip": "VLAN 100 (Uplink ISP / Core)", "note": "Kabel uplink cyan pada rak utama" }
+      ],
+      "config": "enable\nconfigure terminal\n\n! Buat VLAN layanan uplink FTTH (contoh VLAN 100)\nvlan 100\n  name FTTH-INTERNET\nexit\n\n! Konfigurasi port Uplink GE1\ninterface ge 0/1\n  switchport mode trunk\n  switchport trunk allowed vlan 100\nexit\n\n! [Belum terverifikasi: sintaks profil DBA/Line & autofind\n! dapat berbeda antar seri HSGQ GPON (G08L) vs EPON]\ninterface gpon 0/1\n  ont add 1 1 sn-auth HWTC94A2F01 ont-lineprofile-id 10\n  ont port native-vlan 1 1 eth 1 vlan 100\nexit\n\nservice-port vlan 100 gpon 0/1 ont 1 gemport 1\nwrite",
+      "unverifiedNotes": [
+        "Sintaks CLI OLT HSGQ (interface gpon 0/1, ont add, service-port) dapat berbeda antara seri HSGQ GPON (G08L) dan EPON serta revisi firmware Web/CLI; pastikan lewat perintah help (?) di konsol OLT."
+      ],
+      "explanation": [
+        "OLT HSGQ-G08L menjadi sumber sinyal cahaya untuk seluruh jaringan FTTH lab, terpasang di unit teratas rak 19 inci.",
+        "Setiap ONT (seperti Huawei HG8245H5) harus diotorisasi berdasarkan Serial Number (SN) agar status PON menyala hijau stabil (state O5).",
+        "Port PON 1 mengirim sinyal optik lewat kabel FTTH kuning ke ODP Mini Tiang, lalu dibagi splitter 1:8 ke dropcore hitam menuju ONT."
+      ],
+      "verification": "show interface gpon 0/1\nshow ont info 0/1 all\nshow ont optical-info 0/1 1\nshow mac-address vlan 100"
+    },
+    "firewall": {
+      "id": "firewall",
+      "name": "FortiGate 30G",
+      "shortLabel": "FortiGate 30G",
+      "category": "Firewall Perimeter & NAT",
+      "location": "Rak Lab Utama (Unit Atas)",
+      "cableColor": "#d2322d",
+      "function": "Gerbang keamanan utama yang menghubungkan jaringan lab ke Internet (ISP), menjalankan NAT tunggal untuk seluruh subnet internal, serta memfilter lalu lintas keluar-masuk.",
+      "platform": "CLI FortiOS",
+      "interfaces": [
+        { "port": "wan", "ip": "DHCP Client (dari ONT Huawei)", "note": "Uplink Internet dari ONT Huawei LAN1 (kabel merah)" },
+        { "port": "port1 (LAN)", "ip": "10.0.0.1/30", "note": "Point-to-point ke MikroTik CCR ether1 (kabel biru)" }
+      ],
+      "config": "# Konfigurasi interface WAN dan LAN\n# [Belum terverifikasi: cek nama port fisik 'wan'/'wan1'\n# dan 'port1'/'lan1' sesuai seri FortiGate 30G]\nconfig system interface\n    edit \"wan\"\n        set mode dhcp\n        set defaultgw enable\n        set allowaccess ping\n    next\n    edit \"port1\"\n        set mode static\n        set ip 10.0.0.1 255.255.255.252\n        set allowaccess ping https ssh\n    next\nend\n\n# Static route balik ke VLAN lab & gedung kedua via CCR\nconfig router static\n    edit 1\n        set dst 192.168.10.0 255.255.255.0\n        set gateway 10.0.0.2\n        set device \"port1\"\n    next\n    edit 2\n        set dst 192.168.20.0 255.255.255.0\n        set gateway 10.0.0.2\n        set device \"port1\"\n    next\n    edit 3\n        set dst 192.168.30.0 255.255.255.0\n        set gateway 10.0.0.2\n        set device \"port1\"\n    next\n    edit 4\n        set dst 192.168.99.0 255.255.255.0\n        set gateway 10.0.0.2\n        set device \"port1\"\n    next\n    edit 5\n        set dst 10.0.1.0 255.255.255.248\n        set gateway 10.0.0.2\n        set device \"port1\"\n    next\n    edit 6\n        set dst 192.168.40.0 255.255.255.0\n        set gateway 10.0.0.2\n        set device \"port1\"\n    next\nend\n\n# Firewall policy akses Internet dengan NAT tunggal\nconfig firewall policy\n    edit 1\n        set name \"Lab-ke-Internet\"\n        set srcintf \"port1\"\n        set dstintf \"wan\"\n        set srcaddr \"all\"\n        set dstaddr \"all\"\n        set action accept\n        set schedule \"always\"\n        set service \"ALL\"\n        set nat enable\n    next\nend",
+      "unverifiedNotes": [
+        "Nama interface fisik pada FortiGate 30G (wan vs wan1, port1 vs lan1 atau hardware switch internal) dapat berbeda tergantung versi FortiOS dan konfigurasi bawaan pabrik. Cek terlebih dahulu dengan perintah get system interface physical."
+      ],
+      "explanation": [
+        "Port WAN diatur sebagai DHCP client agar menerima IP publik/ISP beserta default gateway secara otomatis.",
+        "Subnet 10.0.0.0/30 hanya menyediakan 2 alamat host (.1 di FortiGate, .2 di MikroTik CCR) sehingga efisien untuk link point-to-point.",
+        "Enam entri static route wajib ada agar paket balasan dari Internet mengetahui jalur balik menuju VLAN 10, 20, 30, 99, link wireless 10.0.1.0/29, dan LAN gedung kedua 192.168.40.0/24 melalui gateway 10.0.0.2.",
+        "NAT diaktifkan hanya pada firewall policy di FortiGate (set nat enable) sehingga tidak terjadi double NAT di router internal."
+      ],
+      "verification": "get system interface physical\nget router info routing-table all\nexecute ping 10.0.0.2\nexecute ping 192.168.40.1\ndiagnose sys session list"
+    },
+    "core-router": {
+      "id": "core-router",
+      "name": "MikroTik CCR1036",
+      "shortLabel": "MikroTik CCR1036",
+      "category": "Core Router & Inter-VLAN Gateway",
+      "location": "Rak Lab Utama (Unit Tengah)",
+      "cableColor": "#296edc",
+      "function": "Router inti yang menangani inter-VLAN routing (VLAN 10, 20, 30, 99), layanan DHCP server untuk setiap VLAN, routing ke gedung kedua melalui LHG, dan meneruskan trafik Internet ke FortiGate tanpa NAT.",
+      "platform": "MikroTik RouterOS v7",
+      "interfaces": [
+        { "port": "ether1", "ip": "10.0.0.2/30", "note": "Uplink ke FortiGate port1 (kabel biru)" },
+        { "port": "ether2 (Trunk)", "ip": "VLAN 10/20/30/99 (.1/24)", "note": "Trunk ke Switch Omada port 1 (kabel ungu)" },
+        { "port": "ether3", "ip": "10.0.1.1/29", "note": "Link antargedung ke LHG-A (kabel oranye)" }
+      ],
+      "config": "# 1. Interface VLAN pada trunk ether2 menuju Switch Omada\n/interface vlan\nadd name=vlan10-guru interface=ether2 vlan-id=10\nadd name=vlan20-siswa interface=ether2 vlan-id=20\nadd name=vlan30-wifi interface=ether2 vlan-id=30\nadd name=vlan99-mgmt interface=ether2 vlan-id=99\n\n# 2. Penetapan alamat IP semua interface (tanpa NAT)\n/ip address\nadd address=10.0.0.2/30 interface=ether1 comment=\"Uplink FortiGate\"\nadd address=192.168.10.1/24 interface=vlan10-guru comment=\"Gateway PC Guru\"\nadd address=192.168.20.1/24 interface=vlan20-siswa comment=\"Gateway PC Siswa\"\nadd address=192.168.30.1/24 interface=vlan30-wifi comment=\"Gateway WiFi UniFi\"\nadd address=192.168.99.1/24 interface=vlan99-mgmt comment=\"Gateway Management\"\nadd address=10.0.1.1/29 interface=ether3 comment=\"Link Wireless LHG\"\n\n# 3. IP Pool dan DHCP Server untuk VLAN 10, 20, 30, 99\n/ip pool\nadd name=pool-v10 ranges=192.168.10.10-192.168.10.100\nadd name=pool-v20 ranges=192.168.20.10-192.168.20.200\nadd name=pool-v30 ranges=192.168.30.10-192.168.30.200\nadd name=pool-v99 ranges=192.168.99.20-192.168.99.50\n\n/ip dhcp-server\nadd name=dhcp-v10 interface=vlan10-guru address-pool=pool-v10 disabled=no\nadd name=dhcp-v20 interface=vlan20-siswa address-pool=pool-v20 disabled=no\nadd name=dhcp-v30 interface=vlan30-wifi address-pool=pool-v30 disabled=no\nadd name=dhcp-v99 interface=vlan99-mgmt address-pool=pool-v99 disabled=no\n\n/ip dhcp-server network\nadd address=192.168.10.0/24 gateway=192.168.10.1 dns-server=8.8.8.8,1.1.1.1\nadd address=192.168.20.0/24 gateway=192.168.20.1 dns-server=8.8.8.8,1.1.1.1\nadd address=192.168.30.0/24 gateway=192.168.30.1 dns-server=8.8.8.8,1.1.1.1\nadd address=192.168.99.0/24 gateway=192.168.99.1 dns-server=8.8.8.8,1.1.1.1\n\n# 4. Default route ke FortiGate dan static route ke LAN cabang via Cisco 2811\n/ip route\nadd dst-address=0.0.0.0/0 gateway=10.0.0.1 comment=\"Default route ke FortiGate\"\nadd dst-address=192.168.40.0/24 gateway=10.0.1.4 comment=\"LAN Gedung Kedua via Cisco\"",
+      "unverifiedNotes": [
+        "Pada RouterOS v7 pastikan ether2 tidak tergabung di bridge dengan vlan-filtering berbeda jika memakai sub-interface VLAN langsung di ether2."
+      ],
+      "explanation": [
+        "Empat interface VLAN dibuat di atas ether2 untuk memisahkan broadcast domain PC Guru, PC Siswa, Wi-Fi tamu/siswa, dan jaringan manajemen perangkat.",
+        "Setiap VLAN mendapat IP gateway .1/24 dan DHCP server tersendiri agar klien menerima IP sesuai segmennya.",
+        "Default route 0.0.0.0/0 diarahkan ke FortiGate (10.0.0.1), sedangkan jaringan cabang 192.168.40.0/24 diarahkan langsung ke Cisco 2811 (10.0.1.4) melewati link bridge LHG-A dan LHG-B.",
+        "Tidak ada aturan /ip firewall nat masquerade di CCR karena translasi NAT terpusat di FortiGate."
+      ],
+      "verification": "/interface vlan print\n/ip address print\n/ip route print\n/ip dhcp-server lease print\n/ping 10.0.0.1 count=4\n/ping 10.0.1.4 count=4"
+    },
+    "switch": {
+      "id": "switch",
+      "name": "TP-Link Omada 24 port",
+      "shortLabel": "Switch Omada",
+      "category": "Managed Switch L2+ & PoE",
+      "location": "Rak Lab Utama (Unit Bawah)",
+      "cableColor": "#8c50be",
+      "function": "Mendistribusikan segmen VLAN 10, 20, 30, dan 99 dari trunk MikroTik CCR ke perangkat ujung di ruang lab serta menyuplai daya PoE menuju UniFi AP.",
+      "platform": "CLI TP-Link Omada (JetStream)",
+      "interfaces": [
+        { "port": "Port 1 (Gi1/0/1)", "ip": "Trunk VLAN 10, 20, 30, 99", "note": "Uplink ke CCR ether2 (kabel ungu)" },
+        { "port": "Port 3 (Gi1/0/3)", "ip": "Access VLAN 10", "note": "Menuju PC Guru (kabel kuning)" },
+        { "port": "Port 5 (Gi1/0/5)", "ip": "Access VLAN 20", "note": "Menuju PC Siswa (kabel hijau)" },
+        { "port": "Port 7 (Gi1/0/7)", "ip": "VLAN 30 + PoE (Mgmt VLAN 99)", "note": "Menuju UniFi AP (kabel putih)" },
+        { "port": "SVI VLAN 99", "ip": "192.168.99.2/24", "note": "IP manajemen switch (gw 192.168.99.1)" }
+      ],
+      "config": "enable\nconfigure\n\n! Buat VLAN sesuai rencana segmen lab\nvlan 10\n  name GURU\nexit\nvlan 20\n  name SISWA\nexit\nvlan 30\n  name WIFI-UNIFI\nexit\nvlan 99\n  name MANAGEMENT\nexit\n\n! IP manajemen switch pada VLAN 99\ninterface vlan 99\n  ip address 192.168.99.2 255.255.255.0\nexit\n! [Belum terverifikasi: seri L2+ bisa pakai ip route]\nip default-gateway 192.168.99.1\n\n! Port 1: Trunk menuju CCR ether2 (VLAN 10,20,30,99)\n! [Belum terverifikasi: cek switchport mode trunk vs general]\ninterface gigabitEthernet 1/0/1\n  description TRUNK-KE-CCR-ETHER2\n  switchport mode trunk\n  switchport trunk allowed vlan 10,20,30,99\nexit\n\n! Port 3: Access VLAN 10 menuju PC Guru\ninterface gigabitEthernet 1/0/3\n  description PC-GURU-VLAN10\n  switchport mode access\n  switchport access vlan 10\nexit\n\n! Port 5: Access VLAN 20 menuju PC Siswa\ninterface gigabitEthernet 1/0/5\n  description PC-SISWA-VLAN20\n  switchport mode access\n  switchport access vlan 20\nexit\n\n! Port 7: UniFi AP (PoE, Mgmt VLAN 99 + WiFi VLAN 30)\n! [Belum terverifikasi: cek sintaks general & power inline]\ninterface gigabitEthernet 1/0/7\n  description UNIFI-AP-POE\n  switchport general allowed vlan 99 untagged\n  switchport general allowed vlan 30 tagged\n  switchport pvid 99\n  power inline supply enable\nexit\nend\ncopy running-config startup-config",
+      "unverifiedNotes": [
+        "Sintaks trunk/general (switchport mode trunk vs switchport general allowed vlan), perintah default gateway L2/L2+, dan perintah aktivasi PoE (power inline supply enable vs power inline auto) bervariasi antar seri TP-Link Omada/JetStream (misal TL-SG2428P vs SG3428MP)."
+      ],
+      "explanation": [
+        "Port 1 menjadi jalur trunk membawa frame bertag 802.1Q untuk keempat VLAN sekaligus dari CCR ether2.",
+        "Port 3 dan Port 5 diatur sebagai access port sehingga PC Guru dan PC Siswa menerima paket untagged di VLAN masing-masing tanpa perlu pengaturan VLAN di kartu jaringan PC.",
+        "Port 7 menyuplai daya PoE ke UniFi AP sekaligus melewatkan VLAN 99 (untagged/PVID) untuk manajemen AP dan VLAN 30 (tagged) untuk SSID klien Wi-Fi.",
+        "SVI interface vlan 99 (192.168.99.2/24) memungkinkan admin mengelola switch secara aman dari jaringan manajemen."
+      ],
+      "verification": "show vlan\nshow interface switchport gigabitEthernet 1/0/1\nshow interface switchport gigabitEthernet 1/0/7\nshow power inline interface gigabitEthernet 1/0/7\nping 192.168.99.1"
+    },
+    "access-point": {
+      "id": "access-point",
+      "name": "UniFi AP",
+      "shortLabel": "UniFi AP",
+      "category": "Access Point Wi-Fi (PoE)",
+      "location": "Plafon Ruang Lab Utama",
+      "cableColor": "#9ca3af",
+      "function": "Menyediakan akses Wi-Fi lab pada segmen VLAN 30 (192.168.30.0/24) dengan enkripsi WPA2-Personal, mendapat suplai daya PoE dari Switch Omada port 7.",
+      "platform": "UniFi Network Controller + SSH set-inform",
+      "interfaces": [
+        { "port": "port_eth (PoE)", "ip": "192.168.99.3/24 (Mgmt VLAN 99)", "note": "Dari Switch Omada port 7 (kabel putih PoE)" },
+        { "port": "WLAN SSID", "ip": "VLAN 30 (192.168.30.0/24)", "note": "Gateway & DHCP klien dari CCR (192.168.30.1)" }
+      ],
+      "config": "# 1. Adopsi ke UniFi Network Controller via SSH\n# [Belum terverifikasi: sesuaikan IP server controller]\nset-inform http://192.168.99.10:8080/inform\n\n# 2. Pengaturan di UniFi Network Controller (Web UI)\n# Settings > Networks > Create New Network\n#   Network Name : VLAN30-WiFi-Lab\n#   Router       : Third-Party Gateway (CCR)\n#   VLAN ID      : 30\n#\n# Settings > WiFi > Create New WiFi\n#   Name (SSID)  : Lab-SMK-WiFi\n#   Security     : WPA2 Personal\n#   Password     : SmkJaringan2026!\n#   Network      : VLAN30-WiFi-Lab (VLAN 30)\n#\n# IP Manajemen AP (Devices > UniFi AP > IP Settings)\n#   Static IP    : 192.168.99.3 / 255.255.255.0\n#   Gateway      : 192.168.99.1",
+      "unverifiedNotes": [
+        "UniFi AP dikonfigurasi terpusat lewat UniFi Network Application (UI) setelah adopsi via set-inform; alamat controller 192.168.99.10:8080 merupakan contoh alamat server controller di VLAN 99.",
+        "Nama menu di UniFi Network (Third-Party Gateway vs VLAN-Only) menyesuaikan versi UniFi Network Application 7.x/8.x."
+      ],
+      "explanation": [
+        "Perintah set-inform mengarahkan UniFi AP agar mendaftarkan diri ke UniFi Network Controller walaupun berada di subnet atau segmen terpisah.",
+        "Traffic klien Wi-Fi di SSID Lab-SMK-WiFi langsung diberi tag VLAN 30 menuju Switch port 7 hingga ke MikroTik CCR, sehingga klien menerima IP 192.168.30.x/24 dari DHCP server CCR.",
+        "IP manajemen AP diletakkan di VLAN 99 (192.168.99.3/24) agar terpisah dari jaringan klien Wi-Fi demi keamanan."
+      ],
+      "verification": "# Jalankan melalui SSH ke UniFi AP (192.168.99.3)\ninfo\nmca-cli-op info\nping -c 4 192.168.99.1"
+    },
+    "lhg-a": {
+      "id": "lhg-a",
+      "name": "MikroTik LHG-A",
+      "shortLabel": "MikroTik LHG-A",
+      "category": "Antena Wireless PtP (AP Bridge)",
+      "location": "Teras Luar Jendela Lab (Tiang Utara)",
+      "cableColor": "#eb7d1e",
+      "function": "Sisi pemancar (mode bridge) pada tautan wireless point-to-point yang menjembatani MikroTik CCR ether3 menuju Gedung Kedua secara transparan di Layer 2.",
+      "platform": "MikroTik RouterOS (Wireless)",
+      "interfaces": [
+        { "port": "ether1 (PoE)", "ip": "Anggota bridge1", "note": "Dari CCR ether3 (kabel oranye)" },
+        { "port": "wlan1 (radio)", "ip": "Link PtP ke LHG-B", "note": "Mode bridge, keamanan WPA2-PSK" },
+        { "port": "bridge1", "ip": "10.0.1.2/29", "note": "IP manajemen LHG-A (gw 10.0.1.1)" }
+      ],
+      "config": "# 1. Buat bridge transparan Layer 2 antara ether1 dan wlan1\n/interface bridge\nadd name=bridge1\n/interface bridge port\nadd bridge=bridge1 interface=ether1\nadd bridge=bridge1 interface=wlan1\n\n# 2. IP manajemen di subnet link antargedung 10.0.1.0/29\n/ip address\nadd address=10.0.1.2/29 interface=bridge1\n/ip route\nadd dst-address=0.0.0.0/0 gateway=10.0.1.1\n\n# 3. Profil keamanan wireless WPA2-PSK\n/interface wireless security-profiles\nadd name=sec-ptp-lab mode=dynamic-keys authentication-types=wpa2-psk \\\n    unicast-ciphers=aes-ccm group-ciphers=aes-ccm wpa2-pre-shared-key=\"PtPLabSMK2026!\"\n\n# 4. Konfigurasi radio mode bridge (Point-to-Point AP)\n# [Belum terverifikasi: pada RouterOS v7 paket wifi-qcom memakai menu /interface wifi]\n/interface wireless\nset [ find default-name=wlan1 ] disabled=no mode=bridge band=5ghz-a/n \\\n    channel-width=20/40mhz-Ce frequency=5180 ssid=\"PTP-LAB-GEDUNG\" \\\n    security-profile=sec-ptp-lab wireless-protocol=nv2-nstreme-802.11",
+      "unverifiedNotes": [
+        "Sintaks /interface wireless berlaku untuk paket wireless legacy (RouterOS v6 maupun v7 dengan paket wireless); perangkat MikroTik dengan driver baru wifi-qcom memakai menu /interface wifi."
+      ],
+      "explanation": [
+        "ether1 dan wlan1 digabungkan dalam bridge1 agar LHG-A bekerja seperti kabel Ethernet udara transparan (Layer 2) antara CCR dan Cisco 2811.",
+        "Mode bridge dipilih khusus untuk koneksi point-to-point (1 AP ke 1 Station) dan mendukung protokol L2 bridge penuh ke LHG-B.",
+        "IP 10.0.1.2/29 dipasang pada bridge1 semata-mata untuk manajemen, monitoring sinyal, dan ping verifikasi."
+      ],
+      "verification": "/interface bridge port print\n/interface wireless registration-table print\n/interface wireless monitor wlan1 once\n/ping 10.0.1.1 count=4\n/ping 10.0.1.3 count=4"
+    },
+    "lhg-b": {
+      "id": "lhg-b",
+      "name": "MikroTik LHG-B",
+      "shortLabel": "MikroTik LHG-B",
+      "category": "Antena Wireless PtP (Station Bridge)",
+      "location": "Teras Luar Jendela Lab (Tiang Selatan)",
+      "cableColor": "#eb7d1e",
+      "function": "Sisi penerima (mode station-bridge) yang menangkap sinyal dari LHG-A lalu meneruskannya secara transparan melalui kabel Ethernet menuju port Fa0/0 Cisco 2811.",
+      "platform": "MikroTik RouterOS (Wireless)",
+      "interfaces": [
+        { "port": "wlan1 (radio)", "ip": "Link PtP dari LHG-A", "note": "Mode station-bridge, SSID PTP-LAB-GEDUNG" },
+        { "port": "ether1 (PoE)", "ip": "Anggota bridge1", "note": "Menuju Cisco 2811 Fa0/0 (kabel oranye)" },
+        { "port": "bridge1", "ip": "10.0.1.3/29", "note": "IP manajemen LHG-B (gw 10.0.1.1)" }
+      ],
+      "config": "# 1. Buat bridge transparan Layer 2 antara ether1 dan wlan1\n/interface bridge\nadd name=bridge1\n/interface bridge port\nadd bridge=bridge1 interface=ether1\nadd bridge=bridge1 interface=wlan1\n\n# 2. IP manajemen di subnet link antargedung 10.0.1.0/29\n/ip address\nadd address=10.0.1.3/29 interface=bridge1\n/ip route\nadd dst-address=0.0.0.0/0 gateway=10.0.1.1\n\n# 3. Profil keamanan WPA2-PSK (harus sama persis dengan LHG-A)\n/interface wireless security-profiles\nadd name=sec-ptp-lab mode=dynamic-keys authentication-types=wpa2-psk \\\n    unicast-ciphers=aes-ccm group-ciphers=aes-ccm wpa2-pre-shared-key=\"PtPLabSMK2026!\"\n\n# 4. Konfigurasi radio mode station-bridge menuju LHG-A\n# [Belum terverifikasi: pada RouterOS v7 paket wifi-qcom memakai menu /interface wifi]\n/interface wireless\nset [ find default-name=wlan1 ] disabled=no mode=station-bridge band=5ghz-a/n \\\n    ssid=\"PTP-LAB-GEDUNG\" security-profile=sec-ptp-lab",
+      "unverifiedNotes": [
+        "Mode station-bridge pada /interface wireless berlaku untuk paket wireless MikroTik; pastikan kedua antena LHG menggunakan paket driver dan versi protokol yang cocok."
+      ],
+      "explanation": [
+        "Mode station-bridge wajib dipakai (bukan station biasa) agar bridging Layer 2 antar MikroTik dapat meneruskan MAC address Cisco 2811 dan CCR secara transparan.",
+        "SSID dan kunci WPA2-PSK harus identik dengan LHG-A agar link point-to-point terhubung dan terenkripsi.",
+        "IP 10.0.1.3/29 di bridge1 dipakai untuk mengecek kualitas sinyal dan menguji konektivitas ke kedua arah (CCR 10.0.1.1 maupun Cisco 10.0.1.4)."
+      ],
+      "verification": "/interface wireless registration-table print\n/interface bridge host print\n/ping 10.0.1.2 count=4\n/ping 10.0.1.1 count=4\n/ping 10.0.1.4 count=4"
+    },
+    "router-cabang": {
+      "id": "router-cabang",
+      "name": "Cisco 2811",
+      "shortLabel": "Cisco 2811",
+      "category": "Router Cabang Gedung Kedua",
+      "location": "Meja Uji Cabang (Sisi Kanan Ruang Lab)",
+      "cableColor": "#0f7690",
+      "function": "Router gateway untuk jaringan LAN Gedung Kedua (192.168.40.0/24), membagikan IP DHCP ke PC Cabang, dan meneruskan seluruh trafik keluar menuju MikroTik CCR melalui link LHG.",
+      "platform": "Cisco IOS",
+      "interfaces": [
+        { "port": "FastEthernet0/0", "ip": "10.0.1.4/29", "note": "Uplink dari LHG-B (kabel oranye)" },
+        { "port": "FastEthernet0/1", "ip": "192.168.40.1/24", "note": "Gateway LAN Cabang ke PC Cabang (kabel biru teal)" }
+      ],
+      "config": "enable\nconfigure terminal\nhostname ROUTER-CABANG\n\n! Uplink dari LHG-B pada subnet 10.0.1.0/29\ninterface FastEthernet0/0\n description LINK-ANTARGEDUNG-KE-CCR\n ip address 10.0.1.4 255.255.255.248\n no shutdown\nexit\n\n! Gateway LAN Gedung Kedua menuju PC Cabang\ninterface FastEthernet0/1\n description LAN-GEDUNG-KEDUA\n ip address 192.168.40.1 255.255.255.0\n no shutdown\nexit\n\n! Default route ke MikroTik CCR ether3 (tanpa NAT)\nip route 0.0.0.0 0.0.0.0 10.0.1.1\n\n! Layanan DHCP Server untuk PC Cabang\nip dhcp excluded-address 192.168.40.1 192.168.40.9\nip dhcp pool LAN-CABANG\n network 192.168.40.0 255.255.255.0\n default-router 192.168.40.1\n dns-server 8.8.8.8 1.1.1.1\nexit\nend\nwrite memory",
+      "unverifiedNotes": [
+        "Pastikan image Cisco IOS 2811 mendukung layanan DHCP server aktif (service dhcp aktif secara baku di sebagian besar IOS 12.4/15.x)."
+      ],
+      "explanation": [
+        "FastEthernet0/0 memakai IP 10.0.1.4 dengan subnet mask /29 (255.255.255.248) agar satu segmen dengan CCR ether3 (10.0.1.1), LHG-A (.2), dan LHG-B (.3).",
+        "FastEthernet0/1 menjadi gateway 192.168.40.1/24 untuk PC Cabang.",
+        "Default route 0.0.0.0 0.0.0.0 10.0.1.1 mengirim seluruh paket tujuan Lab Utama maupun Internet ke MikroTik CCR; karena CCR dan FortiGate sudah memiliki static route balik ke 192.168.40.0/24, komunikasi dua arah berjalan tanpa NAT tambahan di Cisco.",
+        "DHCP pool LAN-CABANG otomatis memberi IP mulai 192.168.40.10 ke PC Cabang."
+      ],
+      "verification": "show ip interface brief\nshow ip route\nshow ip dhcp binding\nping 10.0.1.1\nping 192.168.10.1"
+    }
+  }
+}

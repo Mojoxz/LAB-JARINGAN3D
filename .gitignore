@@ -1,0 +1,25 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vercel/
+
+# Environment & OS files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Local agent tooling & workspace metadata
+.agents/
+.github/modernize/
+AGENTS.md
+
+# Local raw reference archives & root reference photos (kept locally, excluded from Git/deploy)
+scroll-3d-web/
+scroll-3d-web.zip
+model-perangkat-lab/
+model-perangkat-lab.zip
+/rak-lab.glb
+/*.jpg
+/*.png

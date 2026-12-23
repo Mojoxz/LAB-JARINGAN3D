@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.git/
+.vercel/
+.agents/
+.github/modernize/
+AGENTS.md
+scroll-3d-web/
+scroll-3d-web.zip
+model-perangkat-lab/
+model-perangkat-lab.zip
+/rak-lab.glb
+/*.jpg
+/*.png
+*.log
