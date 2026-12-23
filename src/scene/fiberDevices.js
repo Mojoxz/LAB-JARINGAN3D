@@ -1,14 +1,19 @@
 import * as THREE from 'three';
+import { getPerfProfile } from './perfProfile.js';
 
 function makeCanvasTex(width, height, drawFn) {
+  const perf = getPerfProfile();
+  const cw = Math.max(64, Math.round(width * perf.texScale));
+  const ch = Math.max(64, Math.round(height * perf.texScale));
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = cw;
+  canvas.height = ch;
   const ctx = canvas.getContext('2d');
+  ctx.scale(cw / width, ch / height);
   drawFn(ctx, width, height);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = perf.anisotropy;
   return { tex, canvas, ctx };
 }
 
@@ -555,11 +560,14 @@ export function buildSplicerWorkbench(ledList) {
 
   // Tilted front LCD screen showing live X/Y fiber core alignment & periodic electric fusion arc.
   const lcdCanvas = document.createElement('canvas');
-  lcdCanvas.width = 256;
-  lcdCanvas.height = 176;
+  lcdCanvas.width = 160;
+  lcdCanvas.height = 110;
   const lcdCtx = lcdCanvas.getContext('2d');
+  lcdCtx.scale(160 / 256, 110 / 176);
   const lcdTex = new THREE.CanvasTexture(lcdCanvas);
   lcdTex.colorSpace = THREE.SRGBColorSpace;
+  lcdTex.generateMipmaps = false;
+  lcdTex.minFilter = THREE.LinearFilter;
 
   function drawSplicerLcd(arcPhase) {
     lcdCtx.fillStyle = '#121820';
@@ -701,11 +709,20 @@ export function buildSplicerWorkbench(ledList) {
 
   let arcTimer = 0;
   let idleElapsed = 0;
+  let lcdAccum = 0;
+  let lastArcLit = false;
   function tickSplicer(dt) {
     arcTimer = (arcTimer + dt * 0.42) % 1;
     idleElapsed += dt;
-    drawSplicerLcd(arcTimer);
-    arcLed.material.emissiveIntensity = arcTimer > 0.72 ? 3.2 : 0.45;
+    lcdAccum += dt;
+    const isArcLit = arcTimer > 0.72;
+    arcLed.material.emissiveIntensity = isArcLit ? 3.2 : 0.45;
+    // Redraw splicer LCD only during active arc flash transitions (at most 4 Hz) to avoid 60 FPS GPU uploads.
+    if (lcdAccum >= 0.25 && (isArcLit || lastArcLit)) {
+      lcdAccum = 0;
+      lastArcLit = isArcLit;
+      drawSplicerLcd(arcTimer);
+    }
     tickPerson(idleElapsed);
   }
 
@@ -835,12 +852,12 @@ function buildTechnicianFigure() {
   const pantsMat = new THREE.MeshStandardMaterial({ color: 0x242b35, roughness: 0.82 });
   const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.68 });
   const soleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
-  const goggleMat = new THREE.MeshPhysicalMaterial({
+  const goggleMat = new THREE.MeshStandardMaterial({
     color: 0xdbeafe,
     transparent: true,
     opacity: 0.42,
-    roughness: 0.1,
-    metalness: 0.1
+    roughness: 0.14,
+    metalness: 0.12
   });
 
   // Upper body pivot allows gentle natural breathing motion.

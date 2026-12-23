@@ -1,18 +1,22 @@
 import * as THREE from 'three';
+import { getPerfProfile } from './perfProfile.js';
 
 const CABLE_RADIUS = 0.0044;
 
 function createCableTube(points, colorHex, radius = CABLE_RADIUS, segments = 64) {
+  const perf = getPerfProfile();
+  const segCount = Math.max(16, Math.round(segments * perf.cableSegScale));
   const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.2);
-  const geometry = new THREE.TubeGeometry(curve, segments, radius, 8, false);
+  const geometry = new THREE.TubeGeometry(curve, segCount, radius, perf.cableRadial, false);
   const material = new THREE.MeshStandardMaterial({
     color: colorHex,
     roughness: 0.5,
     metalness: 0.08
   });
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+  // Only thick aerial feeder cables cast shadows on desktop; thin cables skip shadow-map passes.
+  mesh.castShadow = !perf.isMobile && radius >= 0.006;
+  mesh.receiveShadow = !perf.isMobile;
   return { mesh, curve, color: new THREE.Color(colorHex) };
 }
 
@@ -38,14 +42,14 @@ function buildWirelessVisual(parent, start, end) {
   const waveRings = [];
   const fractions = [0.2, 0.38, 0.62, 0.8];
   const radii = [0.065, 0.1, 0.1, 0.065];
+  const perf = getPerfProfile();
+  const ringSegs = perf.isMobile ? 18 : 24;
   fractions.forEach((f, idx) => {
-    const ringGeo = new THREE.TorusGeometry(radii[idx], 0.0036, 8, 28);
-    const ringMat = new THREE.MeshStandardMaterial({
+    const ringGeo = new THREE.TorusGeometry(radii[idx], 0.0036, 6, ringSegs);
+    const ringMat = new THREE.MeshBasicMaterial({
       color: 0xf97316,
-      emissive: 0xea580c,
-      emissiveIntensity: 1.35,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.58,
       toneMapped: false
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);

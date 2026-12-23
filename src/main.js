@@ -2,6 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createRendererBundle } from './scene/renderer.js';
+import { getPerfProfile } from './scene/perfProfile.js';
 import { buildLabRoom } from './scene/labRoom.js';
 import { buildLabDevices } from './scene/assets.js';
 import { buildCablesAndWireless } from './scene/cables.js';
@@ -80,7 +81,7 @@ async function init() {
     return;
   }
 
-  const { renderer, scene, camera, composer, setTimeMode, refreshShadows, resize } = bundle;
+  const { renderer, scene, camera, renderFrame, setTimeMode, refreshShadows, resize } = bundle;
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -399,9 +400,57 @@ async function init() {
     }, 160);
   });
 
+  const perf = getPerfProfile();
   const clock = new THREE.Clock();
+  let activeUntil = 0;
+  let mobileIdleAccum = 0;
+  const markUserActive = () => {
+    activeUntil = performance.now() + 900;
+  };
+  window.addEventListener('scroll', markUserActive, { passive: true });
+  window.addEventListener('pointerdown', markUserActive, { passive: true });
+  window.addEventListener('pointermove', markUserActive, { passive: true });
+  window.addEventListener('touchmove', markUserActive, { passive: true });
+  window.addEventListener('wheel', markUserActive, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) clock.getDelta();
+  });
+
   renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), 0.05);
+    // Skip rendering while tab is hidden to save mobile GPU and battery.
+    if (document.hidden) return;
+    const rawDt = Math.min(clock.getDelta(), 0.05);
+    const moveX = freeMode ? (moveState.right ? 1 : 0) - (moveState.left ? 1 : 0) : 0;
+    const moveZ = freeMode ? (moveState.forward ? 1 : 0) - (moveState.back ? 1 : 0) : 0;
+
+    // On mobile, hold 60 FPS during scroll/touch/ping/walking and pace to 30 FPS while reading statically.
+    if (perf.isMobile) {
+      const isInteracting = performance.now() < activeUntil || moveX !== 0 || moveZ !== 0 || animations.isPingActive();
+      if (!isInteracting) {
+        mobileIdleAccum += rawDt;
+        if (mobileIdleAccum < 0.032) return;
+      }
+      const dt = Math.min(rawDt + mobileIdleAccum, 0.05);
+      mobileIdleAccum = 0;
+      const elapsed = clock.elapsedTime;
+      animations.update(dt, elapsed);
+      if (!animations.isPaused()) {
+        if (assets.tickLcd) assets.tickLcd(dt);
+        if (assets.tickSplicer) assets.tickSplicer(dt);
+      }
+      if (freeMode) {
+        if (moveX !== 0 || moveZ !== 0) {
+          translateCameraHorizontal(moveX * 2.8 * dt, moveZ * 2.8 * dt);
+        }
+        controls.update();
+        clampToRoom(camera.position, roomBounds);
+        clampToRoom(controls.target, targetBounds);
+      }
+      renderFrame();
+      return;
+    }
+
+    const dt = rawDt;
     const elapsed = clock.elapsedTime;
     animations.update(dt, elapsed);
     if (!animations.isPaused()) {
@@ -409,18 +458,15 @@ async function init() {
       if (assets.tickSplicer) assets.tickSplicer(dt);
     }
     if (freeMode) {
-      const moveX = (moveState.right ? 1 : 0) - (moveState.left ? 1 : 0);
-      const moveZ = (moveState.forward ? 1 : 0) - (moveState.back ? 1 : 0);
       if (moveX !== 0 || moveZ !== 0) {
-        const speed = 2.8;
-        translateCameraHorizontal(moveX * speed * dt, moveZ * speed * dt);
+        translateCameraHorizontal(moveX * 2.8 * dt, moveZ * 2.8 * dt);
       }
       controls.update();
       // Keep free-explore orbit strictly inside the 4 enclosed lab walls so no outside void appears.
       clampToRoom(camera.position, roomBounds);
       clampToRoom(controls.target, targetBounds);
     }
-    composer.render();
+    renderFrame();
   });
 }
 

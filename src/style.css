@@ -61,7 +61,6 @@
 html {
   margin: 0;
   background: var(--bg-page);
-  scroll-behavior: smooth;
 }
 
 body {

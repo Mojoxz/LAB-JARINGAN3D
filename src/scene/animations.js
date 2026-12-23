@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getPerfProfile } from './perfProfile.js';
 
 const NETWORK_GRAPH = [
   { linkId: 'olt-odp', a: 'olt', b: 'odp' },
@@ -72,25 +73,24 @@ export function findNetworkRoute(fromId, toId) {
 }
 
 export function createLabAnimations({ scene, leds, links, waveRings, getSelectedId }) {
+  const perf = getPerfProfile();
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let paused = reducedQuery.matches;
 
-  // Ambient data packets traveling along every connected cable and wireless bridge.
+  // Ambient data packets use unlit MeshBasicMaterial to avoid 28 redundant PBR shader evaluations per frame.
   const ambientGroup = new THREE.Group();
   ambientGroup.name = 'ambient_data_packets';
   scene.add(ambientGroup);
 
-  const packetGeo = new THREE.SphereGeometry(0.011, 10, 10);
+  const packetGeo = new THREE.SphereGeometry(0.011, 6, 6);
   const ambientPackets = [];
 
   for (const link of links.values()) {
-    const count = link.isWireless ? 3 : 2;
+    const count = link.isWireless ? (perf.isMobile ? 2 : 3) : perf.ambientPacketsPerLink;
     for (let i = 0; i < count; i++) {
-      const col = link.color.clone().lerp(new THREE.Color(0xffffff), 0.25);
-      const mat = new THREE.MeshStandardMaterial({
+      const col = link.color.clone().lerp(new THREE.Color(0xffffff), 0.32);
+      const mat = new THREE.MeshBasicMaterial({
         color: col,
-        emissive: col,
-        emissiveIntensity: 2.0,
         toneMapped: false
       });
       const mesh = new THREE.Mesh(packetGeo, mat);
@@ -112,22 +112,21 @@ export function createLabAnimations({ scene, leds, links, waveRings, getSelected
   pingGroup.name = 'ping_simulation_layer';
   scene.add(pingGroup);
 
-  const pingPulseMat = new THREE.MeshStandardMaterial({
+  const pingPulseMat = new THREE.MeshBasicMaterial({
     color: 0x0ea5e9,
-    emissive: 0x0ea5e9,
-    emissiveIntensity: 2.9,
     toneMapped: false
   });
-  const pingPulse = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 14), pingPulseMat);
+  const pingPulse = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), pingPulseMat);
   pingPulse.visible = false;
   pingGroup.add(pingPulse);
 
   const pingHaloMat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8,
     transparent: true,
-    opacity: 0.35
+    opacity: 0.35,
+    toneMapped: false
   });
-  const pingHalo = new THREE.Mesh(new THREE.SphereGeometry(0.044, 14, 14), pingHaloMat);
+  const pingHalo = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 10), pingHaloMat);
   pingHalo.visible = false;
   pingGroup.add(pingHalo);
 
@@ -164,14 +163,13 @@ export function createLabAnimations({ scene, leds, links, waveRings, getSelected
 
   function addTrailHighlight(segments) {
     clearPingTrail();
+    const trailSegs = perf.isMobile ? 28 : 48;
     for (const seg of segments) {
-      const tubeGeo = new THREE.TubeGeometry(seg.curve, 56, seg.isWireless ? 0.008 : 0.0095, 8, false);
-      const tubeMat = new THREE.MeshStandardMaterial({
+      const tubeGeo = new THREE.TubeGeometry(seg.curve, trailSegs, seg.isWireless ? 0.008 : 0.0095, 6, false);
+      const tubeMat = new THREE.MeshBasicMaterial({
         color: 0x0ea5e9,
-        emissive: 0x0284c7,
-        emissiveIntensity: 1.45,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.78,
         toneMapped: false
       });
       const mesh = new THREE.Mesh(tubeGeo, tubeMat);
@@ -219,7 +217,6 @@ export function createLabAnimations({ scene, leds, links, waveRings, getSelected
     };
 
     pingPulseMat.color.setHex(0x0ea5e9);
-    pingPulseMat.emissive.setHex(0x0ea5e9);
     pingHaloMat.color.setHex(0x38bdf8);
     pingPulse.visible = true;
     pingHalo.visible = true;
@@ -252,27 +249,32 @@ export function createLabAnimations({ scene, leds, links, waveRings, getSelected
   }
 
   const tmpPos = new THREE.Vector3();
+  let ledAccum = 0;
 
   function update(dt, elapsed) {
     const selectedId = getSelectedId ? getSelectedId() : null;
 
     if (!paused) {
-      // Asynchronous Ethernet port LED blinking with subtle bloom.
-      for (const led of leds) {
-        const dimmed =
-          selectedId !== null &&
-          led.deviceId !== selectedId &&
-          !(selectedId === 'lhg-pair' && (led.deviceId === 'lhg-a' || led.deviceId === 'lhg-b'));
-        if (dimmed) {
-          led.material.emissiveIntensity = 0.35;
-          continue;
+      ledAccum += dt;
+      // Throttle LED blink updates to ~16 Hz on mobile to keep main-thread work light.
+      if (!perf.isMobile || ledAccum >= 0.06) {
+        ledAccum = 0;
+        for (const led of leds) {
+          const dimmed =
+            selectedId !== null &&
+            led.deviceId !== selectedId &&
+            !(selectedId === 'lhg-pair' && (led.deviceId === 'lhg-a' || led.deviceId === 'lhg-b'));
+          if (dimmed) {
+            led.material.emissiveIntensity = 0.35;
+            continue;
+          }
+          if (led.steady) {
+            led.material.emissiveIntensity = 2.35;
+            continue;
+          }
+          const wave = Math.sin(elapsed * led.speed + led.phase) * Math.sin(elapsed * (led.speed * 0.43) + led.phase * 1.7);
+          led.material.emissiveIntensity = wave > 0.08 ? 2.85 : 0.75;
         }
-        if (led.steady) {
-          led.material.emissiveIntensity = 2.35;
-          continue;
-        }
-        const wave = Math.sin(elapsed * led.speed + led.phase) * Math.sin(elapsed * (led.speed * 0.43) + led.phase * 1.7);
-        led.material.emissiveIntensity = wave > 0.08 ? 2.85 : 0.75;
       }
 
       // Gentle breathing opacity along wireless Fresnel rings.
@@ -325,11 +327,9 @@ export function createLabAnimations({ scene, leds, links, waveRings, getSelected
           activePing.segIndex = 0;
           activePing.segElapsed = 0;
           pingPulseMat.color.setHex(0x22c55e);
-          pingPulseMat.emissive.setHex(0x22c55e);
           pingHaloMat.color.setHex(0x4ade80);
           for (const m of pingTrailMeshes) {
             m.material.color.setHex(0x22c55e);
-            m.material.emissive.setHex(0x16a34a);
           }
           if (activePing.callbacks.onHop) {
             activePing.callbacks.onHop({

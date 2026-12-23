@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import { getPerfProfile } from './perfProfile.js';
 
 function createTileTexture({ base, alt, grout, tiles = 4 }) {
-  const size = 512;
+  const perf = getPerfProfile();
+  const size = perf.isMobile ? 256 : 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -25,15 +27,24 @@ function createTileTexture({ base, alt, grout, tiles = 4 }) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 8;
+  tex.anisotropy = perf.anisotropy;
   return tex;
 }
 
-function createScreenTexture(title, ipText, accentHex) {
+function makeScaledCanvas(width, height) {
+  const perf = getPerfProfile();
+  const cw = Math.max(128, Math.round(width * perf.texScale));
+  const ch = Math.max(64, Math.round(height * perf.texScale));
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 320;
+  canvas.width = cw;
+  canvas.height = ch;
   const ctx = canvas.getContext('2d');
+  ctx.scale(cw / width, ch / height);
+  return { canvas, ctx, anisotropy: perf.anisotropy };
+}
+
+function createScreenTexture(title, ipText, accentHex) {
+  const { canvas, ctx, anisotropy } = makeScaledCanvas(512, 320);
 
   ctx.fillStyle = '#141d27';
   ctx.fillRect(0, 0, 512, 320);
@@ -61,14 +72,12 @@ function createScreenTexture(title, ipText, accentHex) {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = anisotropy;
   return tex;
 }
 
 function createDarkPlaqueTexture(heading, subtext, stripeColor = '#0f5f6e') {
-  const canvas = document.createElement('canvas');
-  canvas.width = 640;
-  canvas.height = 148;
-  const ctx = canvas.getContext('2d');
+  const { canvas, ctx, anisotropy } = makeScaledCanvas(640, 148);
 
   ctx.fillStyle = '#1b222a';
   ctx.fillRect(0, 0, 640, 148);
@@ -85,14 +94,12 @@ function createDarkPlaqueTexture(heading, subtext, stripeColor = '#0f5f6e') {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = anisotropy;
   return tex;
 }
 
 function createWhiteboardTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 448;
-  const ctx = canvas.getContext('2d');
+  const { canvas, ctx, anisotropy } = makeScaledCanvas(768, 448);
 
   ctx.fillStyle = '#f8f9fa';
   ctx.fillRect(0, 0, 768, 448);
@@ -129,14 +136,12 @@ function createWhiteboardTexture() {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = anisotropy;
   return tex;
 }
 
 function createColorCodePosterTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 640;
-  const ctx = canvas.getContext('2d');
+  const { canvas, ctx, anisotropy } = makeScaledCanvas(512, 640);
 
   ctx.fillStyle = '#f8f9fa';
   ctx.fillRect(0, 0, 512, 640);
@@ -166,6 +171,7 @@ function createColorCodePosterTexture() {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = anisotropy;
   return tex;
 }
 
@@ -347,12 +353,12 @@ export function buildLabRoom(scene) {
     emissiveIntensity: 0.48
   });
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x323942, roughness: 0.38, metalness: 0.65 });
-  const glassMat = new THREE.MeshPhysicalMaterial({
+  const glassMat = new THREE.MeshStandardMaterial({
     color: 0xc2def5,
     transparent: true,
     opacity: 0.2,
-    roughness: 0.08,
-    metalness: 0.05
+    roughness: 0.12,
+    metalness: 0.08
   });
   const woodTopMat = new THREE.MeshStandardMaterial({ color: 0xc5a27a, roughness: 0.54, metalness: 0.04 });
   const workbenchTopMat = new THREE.MeshStandardMaterial({ color: 0xb5bec6, roughness: 0.48, metalness: 0.12 });

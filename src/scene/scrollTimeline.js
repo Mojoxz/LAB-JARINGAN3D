@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getPerfProfile } from './perfProfile.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -113,7 +114,11 @@ export function createScrollChoreography({ camera, assets, storyContainer, onAct
     camera.lookAt(lookTarget);
   }
 
+  const perf = getPerfProfile();
+
   function applyFocusDimming(focusId) {
+    // Skip full-scene transparent dimming during mobile scroll to avoid heavy overdraw and shader hitches.
+    if (perf.isMobile) return;
     for (const dev of assets.devices.values()) {
       const isFocused =
         focusId === null ||
@@ -126,16 +131,14 @@ export function createScrollChoreography({ camera, assets, storyContainer, onAct
           mat.emissiveIntensity = isFocused ? mat.userData.baseEmissiveIntensity ?? 2.4 : 0.45;
           return;
         }
-        if (!isFocused) {
-          mat.transparent = true;
-          mat.opacity = 0.34;
-          mat.depthWrite = false;
-        } else {
-          mat.transparent = Boolean(mat.userData.origTransparent);
-          mat.opacity = mat.userData.origOpacity ?? 1;
-          mat.depthWrite = true;
-        }
-        mat.needsUpdate = true;
+        const nextTransparent = isFocused ? Boolean(mat.userData.origTransparent) : true;
+        const nextOpacity = isFocused ? mat.userData.origOpacity ?? 1 : 0.34;
+        const nextDepthWrite = isFocused;
+        const transparencyChanged = mat.transparent !== nextTransparent;
+        mat.transparent = nextTransparent;
+        mat.opacity = nextOpacity;
+        mat.depthWrite = nextDepthWrite;
+        if (transparencyChanged) mat.needsUpdate = true;
       });
     }
   }
@@ -175,7 +178,7 @@ export function createScrollChoreography({ camera, assets, storyContainer, onAct
         trigger: storyContainer,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: reduced ? false : 0.75,
+        scrub: reduced ? false : isNarrow ? 0.25 : 0.6,
         invalidateOnRefresh: true
       }
     });

@@ -1,15 +1,23 @@
 import * as THREE from 'three';
 import { buildOltHsgq } from './fiberDevices.js';
+import { getPerfProfile } from './perfProfile.js';
+
+let sharedLhgGridTex = null;
+let sharedLhgFeedTex = null;
 
 function makeCanvasTex(width, height, drawFn, { srgb = true, alpha = false } = {}) {
+  const perf = getPerfProfile();
+  const cw = Math.max(64, Math.round(width * perf.texScale));
+  const ch = Math.max(64, Math.round(height * perf.texScale));
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = cw;
+  canvas.height = ch;
   const ctx = canvas.getContext('2d');
+  ctx.scale(cw / width, ch / height);
   drawFn(ctx, width, height);
   const tex = new THREE.CanvasTexture(canvas);
   if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = perf.anisotropy;
   return { tex, canvas, ctx };
 }
 
@@ -343,11 +351,14 @@ export function buildMikroTikCCR1036(ledList) {
 
   // Live animated LCD touchscreen displaying red/blue eth1 traffic graph.
   const lcdCanvas = document.createElement('canvas');
-  lcdCanvas.width = 256;
-  lcdCanvas.height = 192;
+  lcdCanvas.width = 160;
+  lcdCanvas.height = 120;
   const lcdCtx = lcdCanvas.getContext('2d');
+  lcdCtx.scale(160 / 256, 120 / 192);
   const lcdTex = new THREE.CanvasTexture(lcdCanvas);
   lcdTex.colorSpace = THREE.SRGBColorSpace;
+  lcdTex.generateMipmaps = false;
+  lcdTex.minFilter = THREE.LinearFilter;
   const historyRx = Array.from({ length: 28 }, (_, i) => 0.25 + 0.35 * Math.sin(i * 0.45) ** 2);
   const historyTx = Array.from({ length: 28 }, (_, i) => 0.15 + 0.28 * Math.cos(i * 0.37) ** 2);
 
@@ -419,9 +430,10 @@ export function buildMikroTikCCR1036(ledList) {
   }
 
   let lcdTimer = 0;
+  const lcdInterval = getPerfProfile().isMobile ? 1.1 : 0.55;
   function tickLcd(dt) {
     lcdTimer += dt;
-    if (lcdTimer < 0.45) return;
+    if (lcdTimer < lcdInterval) return;
     lcdTimer = 0;
     historyRx.shift();
     historyRx.push(0.22 + Math.random() * 0.58);
@@ -642,8 +654,9 @@ export function buildMikroTikLHG(ledList, deviceId) {
   const group = new THREE.Group();
   group.name = `device_${deviceId}`;
 
-  // Parabolic mesh dish facing +Z with alpha-cutout concentric + hexagonal grid texture.
-  const { tex: gridTex } = makeCanvasTex(1024, 1024, (ctx, w, h) => {
+  // Share grid texture between LHG-A and LHG-B instead of allocating two large alpha canvases.
+  if (!sharedLhgGridTex) {
+    sharedLhgGridTex = makeCanvasTex(1024, 1024, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
     const cx = w * 0.5;
     const cy = h * 0.5;
@@ -699,7 +712,9 @@ export function buildMikroTikLHG(ledList, deviceId) {
     ctx.lineWidth = 6;
     ctx.stroke();
     ctx.restore();
-  }, { alpha: true });
+    }, { alpha: true }).tex;
+  }
+  const gridTex = sharedLhgGridTex;
 
   // Parabolic dish surface rotated so concavity faces +Z.
   const dishR = 0.2;
@@ -747,21 +762,24 @@ export function buildMikroTikLHG(ledList, deviceId) {
     group.add(armMesh);
   }
 
-  // Central feedhorn housing with iconic red double-wave MikroTik logo.
-  const { tex: feedTex } = makeCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#f3f5f8';
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#d42027';
-    ctx.lineWidth = 14;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(w * 0.54, h * 0.44, 48, Math.PI * 0.35, Math.PI * 1.15);
-    ctx.stroke();
-    ctx.lineWidth = 11;
-    ctx.beginPath();
-    ctx.arc(w * 0.56, h * 0.43, 28, Math.PI * 0.3, Math.PI * 1.15);
-    ctx.stroke();
-  });
+  // Share feedhorn logo texture between LHG-A and LHG-B.
+  if (!sharedLhgFeedTex) {
+    sharedLhgFeedTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#f3f5f8';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#d42027';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(w * 0.54, h * 0.44, 48, Math.PI * 0.35, Math.PI * 1.15);
+      ctx.stroke();
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.arc(w * 0.56, h * 0.43, 28, Math.PI * 0.3, Math.PI * 1.15);
+      ctx.stroke();
+    }).tex;
+  }
+  const feedTex = sharedLhgFeedTex;
 
   const feedBody = new THREE.Mesh(
     new THREE.CylinderGeometry(0.036, 0.044, 0.042, 24),

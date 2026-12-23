@@ -82,16 +82,13 @@ export function createLabInteraction({
           mat.emissiveIntensity = dimmed ? 0.35 : mat.userData.baseEmissiveIntensity ?? 2.4;
           return;
         }
-        if (dimmed) {
-          mat.transparent = true;
-          mat.opacity = 0.24;
-          mat.depthWrite = false;
-        } else {
-          mat.transparent = Boolean(mat.userData.origTransparent);
-          mat.opacity = mat.userData.origOpacity ?? 1;
-          mat.depthWrite = true;
-        }
-        mat.needsUpdate = true;
+        const nextTransparent = dimmed ? true : Boolean(mat.userData.origTransparent);
+        const nextOpacity = dimmed ? 0.24 : mat.userData.origOpacity ?? 1;
+        const transparencyChanged = mat.transparent !== nextTransparent;
+        mat.transparent = nextTransparent;
+        mat.opacity = nextOpacity;
+        mat.depthWrite = !dimmed;
+        if (transparencyChanged) mat.needsUpdate = true;
       });
     }
   }
