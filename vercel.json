@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|data/|models/|.*\\..*).*)",
+      "source": "/((?!assets/|data/|models/|textures/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ],
@@ -21,6 +21,15 @@
     },
     {
       "source": "/models/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/textures/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

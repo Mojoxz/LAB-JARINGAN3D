@@ -52,10 +52,10 @@ function buildKeyframes(assets, isNarrow) {
     };
   }
 
-  // Front-right 3/4 view framing the seated technician, safety glasses, hands on Swift K33, and 12-core colorful fibers.
+  // Front-right 3/4 view clearly framing the seated figure's face, black peci, navy suit, red tie, hands, Swift K33, and 12-core fibers.
   const splicerFrame = isNarrow
-    ? { pos: [-2.65, 1.38, -2.08], target: [-3.85, 0.72, -1.32], focus: 'splicer' }
-    : { pos: [-2.68, 1.36, -2.08], target: [-3.98, 0.96, -1.52], focus: 'splicer' };
+    ? { pos: [-2.68, 1.38, -2.38], target: [-3.85, 0.88, -1.3], focus: 'splicer' }
+    : { pos: [-2.82, 1.34, -2.24], target: [-3.96, 1.02, -1.46], focus: 'splicer' };
 
   // Unobstructed view framing both ODP-1 and ODP-2 mini poles plus the overhead black 12-core aerial trunk.
   const odpFrame = isNarrow

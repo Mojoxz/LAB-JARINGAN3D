@@ -735,106 +735,101 @@ export function buildSplicerWorkbench(ledList) {
   return { group, ports, tickSplicer, size: new THREE.Vector3(0.95, 0.95, 0.95) };
 }
 
-function createWearpackTexture() {
+function createFormalSuitTexture() {
   const { tex } = makeCanvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#193b49';
+    // Deep midnight navy worsted suit fabric.
+    ctx.fillStyle = '#141d2e';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle diagonal twill fabric grain.
-    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
-    ctx.lineWidth = 2;
-    for (let i = -h; i < w + h; i += 10) {
+    // Subtle fine woven suiting texture.
+    ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+    ctx.lineWidth = 1.5;
+    for (let i = -h; i < w + h; i += 8) {
       ctx.beginPath();
       ctx.moveTo(i, 0);
       ctx.lineTo(i - h, h);
       ctx.stroke();
     }
 
-    // Center front zip placket seam.
-    ctx.fillStyle = '#0f2731';
-    ctx.fillRect(w * 0.49, 0, w * 0.02, h);
+    // Center front white shirt V-opening at u = 0.5 (-Z chest) with tailored lapels.
+    ctx.fillStyle = '#f4f6f9';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.425, 0);
+    ctx.lineTo(w * 0.575, 0);
+    ctx.lineTo(w * 0.5, h * 0.46);
+    ctx.closePath();
+    ctx.fill();
 
-    // High-visibility orange + silver reflective safety band around chest & back.
-    ctx.fillStyle = '#ea580c';
-    ctx.fillRect(0, h * 0.34, w, h * 0.1);
-    ctx.fillStyle = '#d6dde5';
-    ctx.fillRect(0, h * 0.37, w, h * 0.04);
+    // Subtle shaded wide peak lapels flanking the white V-shirt.
+    ctx.fillStyle = '#1b273d';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.425, 0);
+    ctx.lineTo(w * 0.355, h * 0.14);
+    ctx.lineTo(w * 0.39, h * 0.22);
+    ctx.lineTo(w * 0.365, h * 0.28);
+    ctx.lineTo(w * 0.5, h * 0.47);
+    ctx.closePath();
+    ctx.fill();
 
-    // Embroidered TKJ lab chest patch and pocket.
-    ctx.fillStyle = '#132d38';
-    ctx.fillRect(w * 0.58, h * 0.16, 92, 74);
-    ctx.strokeStyle = '#386274';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(w * 0.58, h * 0.16, 92, 74);
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 24px sans-serif';
-    ctx.fillText('TKJ FO', w * 0.595, h * 0.25);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.575, 0);
+    ctx.lineTo(w * 0.645, h * 0.14);
+    ctx.lineTo(w * 0.61, h * 0.22);
+    ctx.lineTo(w * 0.635, h * 0.28);
+    ctx.lineTo(w * 0.5, h * 0.47);
+    ctx.closePath();
+    ctx.fill();
 
-    // Matching utility pocket on the opposite side of front chest.
-    ctx.fillStyle = '#132d38';
-    ctx.fillRect(w * 0.3, h * 0.18, 76, 62);
-    ctx.strokeStyle = '#386274';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(w * 0.3, h * 0.18, 76, 62);
+    // Crimson red silk tie centered smoothly on the white dress shirt.
+    const tieGrad = ctx.createLinearGradient(w * 0.47, 0, w * 0.53, 0);
+    tieGrad.addColorStop(0, '#991b1b');
+    tieGrad.addColorStop(0.5, '#dc2626');
+    tieGrad.addColorStop(1, '#991b1b');
+    ctx.fillStyle = tieGrad;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.482, h * 0.04);
+    ctx.lineTo(w * 0.518, h * 0.04);
+    ctx.lineTo(w * 0.528, h * 0.41);
+    ctx.lineTo(w * 0.5, h * 0.465);
+    ctx.lineTo(w * 0.472, h * 0.41);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp lapel seam lines & double-breasted suit buttons.
+    ctx.strokeStyle = '#0a0f1a';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.425, 0);
+    ctx.lineTo(w * 0.5, h * 0.47);
+    ctx.lineTo(w * 0.575, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = '#090e18';
+    for (const bx of [w * 0.455, w * 0.545]) {
+      for (const by of [h * 0.58, h * 0.74]) {
+        ctx.beginPath();
+        ctx.arc(bx, by, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Tailored breast pocket welt on left chest.
+    ctx.strokeStyle = '#2a3a57';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.585, h * 0.34);
+    ctx.lineTo(w * 0.67, h * 0.33);
+    ctx.stroke();
   });
   return tex;
 }
 
-function createFaceTexture() {
-  const { tex } = makeCanvasTex(512, 512, (ctx, w, h) => {
-    const skinGrad = ctx.createRadialGradient(w * 0.5, h * 0.46, 30, w * 0.5, h * 0.5, 240);
-    skinGrad.addColorStop(0, '#e3ae8c');
-    skinGrad.addColorStop(1, '#c9906e');
-    ctx.fillStyle = skinGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Soft cheek warmth & jaw contour shading.
-    ctx.fillStyle = 'rgba(195, 110, 90, 0.16)';
-    ctx.beginPath();
-    ctx.ellipse(w * 0.37, h * 0.55, 26, 16, 0, 0, Math.PI * 2);
-    ctx.ellipse(w * 0.63, h * 0.55, 26, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Natural eyebrows.
-    ctx.strokeStyle = '#231b17';
-    ctx.lineWidth = 7;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(w * 0.36, h * 0.43);
-    ctx.quadraticCurveTo(w * 0.41, h * 0.41, w * 0.46, h * 0.43);
-    ctx.moveTo(w * 0.54, h * 0.43);
-    ctx.quadraticCurveTo(w * 0.59, h * 0.41, w * 0.64, h * 0.43);
-    ctx.stroke();
-
-    // Eyes focused slightly downward toward the fusion splicer.
-    for (const ex of [w * 0.41, w * 0.59]) {
-      ctx.fillStyle = '#f8fafc';
-      ctx.beginPath();
-      ctx.ellipse(ex, h * 0.48, 17, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#291d16';
-      ctx.beginPath();
-      ctx.arc(ex, h * 0.49, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(ex - 2.5, h * 0.475, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Subtle nose shadow and natural relaxed mouth.
-    ctx.fillStyle = 'rgba(130, 78, 56, 0.25)';
-    ctx.beginPath();
-    ctx.ellipse(w * 0.5, h * 0.565, 10, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = '#9e5c4c';
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.455, h * 0.63);
-    ctx.quadraticCurveTo(w * 0.5, h * 0.65, w * 0.545, h * 0.63);
-    ctx.stroke();
-  });
+function loadPortraitFaceTexture() {
+  const perf = getPerfProfile();
+  const loader = new THREE.TextureLoader();
+  const tex = loader.load('/textures/technician-face.jpg');
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = perf.anisotropy;
   return tex;
 }
 
@@ -842,166 +837,144 @@ function buildTechnicianFigure() {
   const person = new THREE.Group();
   person.name = 'technician_splicer';
 
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xdca583, roughness: 0.66, metalness: 0.02 });
-  const faceMat = new THREE.MeshStandardMaterial({ map: createFaceTexture(), roughness: 0.62, metalness: 0.02 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1b1918, roughness: 0.86, metalness: 0.04 });
-  const jacketMat = new THREE.MeshStandardMaterial({ map: createWearpackTexture(), roughness: 0.72, metalness: 0.04 });
-  const jacketPlainMat = new THREE.MeshStandardMaterial({ color: 0x193b49, roughness: 0.72, metalness: 0.04 });
-  const collarMat = new THREE.MeshStandardMaterial({ color: 0x122b36, roughness: 0.7 });
-  const undershirtMat = new THREE.MeshStandardMaterial({ color: 0xe6eaef, roughness: 0.85 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x242b35, roughness: 0.82 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.68 });
-  const soleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
-  const goggleMat = new THREE.MeshStandardMaterial({
-    color: 0xdbeafe,
-    transparent: true,
-    opacity: 0.42,
-    roughness: 0.14,
-    metalness: 0.12
-  });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd39777, roughness: 0.64, metalness: 0.02 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: loadPortraitFaceTexture(), roughness: 0.58, metalness: 0.02 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x181514, roughness: 0.88, metalness: 0.03 });
+  const peciMat = new THREE.MeshStandardMaterial({ color: 0x0b0c10, roughness: 0.92, metalness: 0.02 });
+  const suitTexMat = new THREE.MeshStandardMaterial({ map: createFormalSuitTexture(), roughness: 0.68, metalness: 0.05 });
+  const suitNavyMat = new THREE.MeshStandardMaterial({ color: 0x141d2e, roughness: 0.68, metalness: 0.05 });
+  const lapelMat = new THREE.MeshStandardMaterial({ color: 0x182338, roughness: 0.64, metalness: 0.06 });
+  const shirtWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f6f9, roughness: 0.74 });
+  const tieRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.36, metalness: 0.14 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x121928, roughness: 0.76 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.38, metalness: 0.12 });
+  const soleMat = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.8 });
 
   // Upper body pivot allows gentle natural breathing motion.
   const upperBody = new THREE.Group();
   upperBody.position.set(0, 0.54, 0.04);
-  upperBody.rotation.x = -0.18;
+  upperBody.rotation.x = -0.14;
   person.add(upperBody);
 
-  // Contoured human torso using smooth Lathe profile (tapered waist, broader chest & shoulders).
+  // Broad-shouldered tailored navy suit torso matching formal reference silhouette.
   const torsoProfile = [
     new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.135, 0.02),
-    new THREE.Vector2(0.128, 0.13),
-    new THREE.Vector2(0.148, 0.27),
-    new THREE.Vector2(0.162, 0.37),
-    new THREE.Vector2(0.12, 0.43),
-    new THREE.Vector2(0.058, 0.44),
+    new THREE.Vector2(0.148, 0.02),
+    new THREE.Vector2(0.144, 0.14),
+    new THREE.Vector2(0.162, 0.28),
+    new THREE.Vector2(0.178, 0.38),
+    new THREE.Vector2(0.132, 0.43),
+    new THREE.Vector2(0.064, 0.44),
     new THREE.Vector2(0.0, 0.44)
   ];
   const torsoGeo = new THREE.LatheGeometry(torsoProfile, 24);
-  torsoGeo.scale(1.06, 1.0, 0.68);
-  const torso = new THREE.Mesh(torsoGeo, jacketMat);
+  torsoGeo.scale(1.08, 1.0, 0.7);
+  const torso = new THREE.Mesh(torsoGeo, suitTexMat);
   torso.castShadow = true;
   torso.receiveShadow = true;
   upperBody.add(torso);
 
-  // Folded wearpack collar & white undershirt neckline.
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.015, 10, 24), collarMat);
-  collar.rotation.x = Math.PI * 0.5;
-  collar.position.set(0, 0.435, -0.005);
-  upperBody.add(collar);
+  // Crisp white collared dress shirt and 3D red tie knot cleanly seated at neckline without chest clipping.
+  const shirtNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.048, 18), shirtWhiteMat);
+  shirtNeck.position.set(0, 0.434, -0.004);
+  upperBody.add(shirtNeck);
 
-  const tee = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 0.04, 16), undershirtMat);
-  tee.position.set(0, 0.435, -0.004);
-  upperBody.add(tee);
+  const suitCollarBack = new THREE.Mesh(new THREE.TorusGeometry(0.069, 0.011, 8, 22, Math.PI * 1.35), lapelMat);
+  suitCollarBack.rotation.set(Math.PI * 0.5, 0, -Math.PI * 0.175);
+  suitCollarBack.position.set(0, 0.432, 0.002);
+  upperBody.add(suitCollarBack);
 
-  // ID badge lanyard on chest.
-  const idCard = new THREE.Mesh(
-    new THREE.BoxGeometry(0.042, 0.06, 0.004),
-    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 })
-  );
-  idCard.position.set(-0.045, 0.27, -0.108);
-  upperBody.add(idCard);
+  const tieKnot = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.012, 0.024, 10), tieRedMat);
+  tieKnot.scale.set(1.15, 1.0, 0.7);
+  tieKnot.position.set(0, 0.422, -0.068);
+  upperBody.add(tieKnot);
 
-  // Head group tilted downward toward the Swift K33 fusion splicer.
+  // Head group tilted gently toward the Swift K33 so face, forehead, smile, and peci remain clearly recognizable.
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 0.455, -0.008);
-  headGroup.rotation.x = -0.34;
+  headGroup.rotation.x = -0.18;
   upperBody.add(headGroup);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.049, 0.085, 16), skinMat);
-  neck.position.set(0, 0.03, 0);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.054, 0.085, 16), skinMat);
+  neck.position.set(0, 0.032, 0);
   headGroup.add(neck);
 
-  // Oval sculpted cranium oriented so the painted face looks toward -Z (the splicer).
-  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.098, 24, 20), faceMat);
-  cranium.scale.set(0.92, 1.08, 0.97);
+  // Fuller oval sculpted head with equirectangular portrait projection facing -Z.
+  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.102, 28, 22), faceMat);
+  cranium.scale.set(0.98, 1.07, 0.96);
   cranium.rotation.y = Math.PI * 0.5;
-  cranium.position.set(0, 0.135, -0.006);
+  cranium.position.set(0, 0.136, -0.006);
   cranium.castShadow = true;
   headGroup.add(cranium);
 
-  // Subtle sculpted nose bridge & ears for recognizable human silhouette from side angles.
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.032, 10), skinMat);
-  nose.rotation.x = -Math.PI * 0.44;
-  nose.position.set(0, 0.128, -0.098);
-  headGroup.add(nose);
-
   for (const sx of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), skinMat);
-    ear.scale.set(0.55, 1.15, 0.85);
-    ear.position.set(sx * 0.09, 0.132, -0.004);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), skinMat);
+    ear.scale.set(0.5, 1.22, 0.85);
+    ear.position.set(sx * 0.098, 0.134, 0.002);
     headGroup.add(ear);
   }
 
-  // Layered sculpted short hair hugging the cranium smoothly without blocky protrusions.
-  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.102, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.54), hairMat);
-  hairTop.scale.set(0.95, 1.06, 0.99);
-  hairTop.position.set(0, 0.145, 0.005);
-  hairTop.rotation.x = 0.22;
-  headGroup.add(hairTop);
-
-  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.099, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
-  hairBack.scale.set(0.92, 0.96, 0.95);
-  hairBack.position.set(0, 0.135, 0.016);
-  hairBack.rotation.x = 1.24;
+  // Neat short black hair visible below the rear and side rim of the peci.
+  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.103, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+  hairBack.scale.set(0.97, 0.98, 0.96);
+  hairBack.position.set(0, 0.138, 0.012);
+  hairBack.rotation.x = 1.28;
   headGroup.add(hairBack);
 
-  const hairFrontCurve = new THREE.Mesh(new THREE.SphereGeometry(0.097, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.34), hairMat);
-  hairFrontCurve.scale.set(0.93, 0.98, 0.99);
-  hairFrontCurve.position.set(0, 0.148, -0.004);
-  hairFrontCurve.rotation.x = -0.32;
-  headGroup.add(hairFrontCurve);
+  // Iconic tapered matte-black velvet peci seated cleanly above the forehead so eyebrows and eyes stay fully exposed.
+  const peciBody = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.094, 0.088, 28), peciMat);
+  peciBody.scale.set(0.96, 1.0, 1.06);
+  peciBody.position.set(0, 0.25, 0.002);
+  peciBody.rotation.x = 0.06;
+  peciBody.castShadow = true;
+  headGroup.add(peciBody);
 
-  // Transparent fiber-optic protective safety glasses.
-  const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.038, 18, 1, true, Math.PI * 0.72, Math.PI * 0.56), goggleMat);
-  visor.position.set(0, 0.142, -0.015);
-  headGroup.add(visor);
-  for (const sx of [-1, 1]) {
-    const temple = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.008, 0.095), collarMat);
-    temple.position.set(sx * 0.088, 0.148, -0.042);
-    headGroup.add(temple);
-  }
+  const peciRim = new THREE.Mesh(new THREE.TorusGeometry(0.081, 0.0075, 10, 26), peciMat);
+  peciRim.scale.set(0.96, 1.06, 1.0);
+  peciRim.rotation.x = Math.PI * 0.5 + 0.06;
+  peciRim.position.set(0, 0.292, -0.001);
+  headGroup.add(peciRim);
 
-  // Articulated shoulders, rolled sleeves, elbows, forearms, and hands resting above the workbench at Swift K33 clamps.
+  // Tailored navy suit sleeves, white dress shirt cuffs, and hands operating the Swift K33 above the workbench.
   const handGroups = [];
   for (const sx of [-1, 1]) {
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.047, 14, 12), jacketPlainMat);
-    shoulder.position.set(sx * 0.166, 0.372, -0.008);
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 12), suitNavyMat);
+    shoulder.position.set(sx * 0.178, 0.376, -0.008);
     shoulder.castShadow = true;
     upperBody.add(shoulder);
 
-    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.13, 8, 12), jacketPlainMat);
-    upperArm.position.set(sx * 0.184, 0.335, -0.095);
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.13, 8, 12), suitNavyMat);
+    upperArm.position.set(sx * 0.192, 0.338, -0.095);
     upperArm.rotation.set(1.12, 0, sx * 0.12);
     upperArm.castShadow = true;
     upperBody.add(upperArm);
 
-    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.007, 8, 16), collarMat);
-    cuff.position.set(sx * 0.186, 0.302, -0.168);
-    cuff.rotation.x = 1.12;
-    upperBody.add(cuff);
-
-    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.033, 12, 10), skinMat);
-    elbow.position.set(sx * 0.186, 0.296, -0.185);
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), suitNavyMat);
+    elbow.position.set(sx * 0.192, 0.298, -0.185);
     upperBody.add(elbow);
 
-    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.027, 0.15, 8, 12), skinMat);
-    forearm.position.set(sx * 0.145, 0.335, -0.275);
-    forearm.rotation.set(1.98, 0, -sx * 0.42);
-    forearm.castShadow = true;
-    upperBody.add(forearm);
+    const forearmSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.138, 8, 12), suitNavyMat);
+    forearmSleeve.position.set(sx * 0.15, 0.332, -0.268);
+    forearmSleeve.rotation.set(1.98, 0, -sx * 0.42);
+    forearmSleeve.castShadow = true;
+    upperBody.add(forearmSleeve);
 
-    // Subtle wristwatch on left wrist resting clearly above desk surface.
+    // Crisp white dress-shirt cuff peeking neatly out of each navy suit sleeve.
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.029, 0.02, 14), shirtWhiteMat);
+    cuff.position.set(sx * 0.122, 0.354, -0.326);
+    cuff.rotation.set(1.98, 0, -sx * 0.42);
+    upperBody.add(cuff);
+
     if (sx === -1) {
-      const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.013, 14), shoeMat);
+      const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.011, 14), shoeMat);
       watch.rotation.x = Math.PI * 0.5;
-      watch.position.set(-0.116, 0.362, -0.335);
+      watch.position.set(-0.114, 0.362, -0.34);
       upperBody.add(watch);
     }
 
     // Sculpted hand with palm, thumb, and curved fingers positioned cleanly beside the Swift K33 clamps.
     const handGroup = new THREE.Group();
-    handGroup.position.set(sx * 0.098, 0.376, -0.372);
+    handGroup.position.set(sx * 0.098, 0.372, -0.372);
     handGroup.rotation.x = 0.22;
     const palm = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.018, 0.048), skinMat);
     handGroup.add(palm);
@@ -1019,47 +992,46 @@ function buildTechnicianFigure() {
     handGroups.push(handGroup);
   }
 
-  // Seated hips, articulated thighs, knees, shins, and safety shoes resting flat on floor (y = 0).
-  const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.155, 0.12, 18), pantsMat);
-  pelvis.scale.set(1.05, 1.0, 0.72);
+  // Seated hips, navy formal trousers, and polished black dress shoes resting flat on floor (y = 0).
+  const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.16, 0.12, 18), pantsMat);
+  pelvis.scale.set(1.06, 1.0, 0.72);
   pelvis.position.set(0, 0.51, 0.04);
   person.add(pelvis);
 
   for (const sx of [-1, 1]) {
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.29, 8, 12), pantsMat);
-    thigh.position.set(sx * 0.095, 0.495, -0.11);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.29, 8, 12), pantsMat);
+    thigh.position.set(sx * 0.098, 0.495, -0.11);
     thigh.rotation.x = Math.PI * 0.5;
     thigh.castShadow = true;
     person.add(thigh);
 
-    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), pantsMat);
-    knee.position.set(sx * 0.095, 0.485, -0.265);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.054, 12, 10), pantsMat);
+    knee.position.set(sx * 0.098, 0.485, -0.265);
     person.add(knee);
 
-    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.35, 8, 12), pantsMat);
-    shin.position.set(sx * 0.095, 0.265, -0.275);
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.35, 8, 12), pantsMat);
+    shin.position.set(sx * 0.098, 0.265, -0.275);
     shin.castShadow = true;
     person.add(shin);
 
-    // Sculpted safety shoe with toe box and contrasting sole resting flat on floor.
     const shoeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.055, 0.175), shoeMat);
-    shoeUpper.position.set(sx * 0.095, 0.042, -0.32);
+    shoeUpper.position.set(sx * 0.098, 0.042, -0.32);
     shoeUpper.castShadow = true;
     person.add(shoeUpper);
     const shoeToe = new THREE.Mesh(new THREE.SphereGeometry(0.041, 12, 10), shoeMat);
     shoeToe.scale.set(1.0, 0.68, 1.15);
-    shoeToe.position.set(sx * 0.095, 0.038, -0.405);
+    shoeToe.position.set(sx * 0.098, 0.038, -0.405);
     person.add(shoeToe);
     const shoeSole = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.016, 0.21), soleMat);
-    shoeSole.position.set(sx * 0.095, 0.008, -0.33);
+    shoeSole.position.set(sx * 0.098, 0.008, -0.33);
     person.add(shoeSole);
   }
 
   function tickPerson(elapsed) {
-    upperBody.rotation.x = -0.18 + Math.sin(elapsed * 1.4) * 0.012;
-    headGroup.rotation.y = Math.sin(elapsed * 0.7) * 0.04;
-    handGroups[0].position.y = 0.376 + Math.sin(elapsed * 2.2) * 0.003;
-    handGroups[1].position.y = 0.376 + Math.cos(elapsed * 2.2) * 0.003;
+    upperBody.rotation.x = -0.14 + Math.sin(elapsed * 1.4) * 0.01;
+    headGroup.rotation.y = Math.sin(elapsed * 0.7) * 0.035;
+    handGroups[0].position.y = 0.372 + Math.sin(elapsed * 2.2) * 0.003;
+    handGroups[1].position.y = 0.372 + Math.cos(elapsed * 2.2) * 0.003;
   }
 
   return { person, tickPerson };
