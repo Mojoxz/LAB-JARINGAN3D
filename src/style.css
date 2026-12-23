@@ -194,6 +194,34 @@ body.free-mode #canvas-wrap canvas:active {
 
 .brand-group {
   display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.brand-logo .logo-bg,
+.brand-logo .logo-core {
+  fill: var(--accent);
+  transition: fill 140ms ease;
+}
+
+.brand-logo .logo-ring {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+[data-theme="night"] .brand-logo .logo-ring {
+  stroke: rgba(103, 212, 235, 0.45);
+}
+
+.brand-text {
+  display: flex;
   align-items: baseline;
   gap: 12px;
   min-width: 0;
@@ -948,6 +976,12 @@ body.free-mode .free-walk-controls {
 
   .brand-group {
     width: 100%;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
   }
 
   .subtitle {
@@ -998,7 +1032,9 @@ body.free-mode .free-walk-controls {
   .device-btn,
   .walk-btn,
   .btn-copy,
-  .tab-btn {
+  .tab-btn,
+  .brand-logo .logo-bg,
+  .brand-logo .logo-core {
     transition: none;
   }
 }
